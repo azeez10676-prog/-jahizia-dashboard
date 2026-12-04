@@ -7579,7 +7579,7 @@ async function mvStart(){
   mvBusy=false;
   if(r.error){er.textContent='❌ '+mvErr(r.error);return}
   toast('✅ بدأ التحرك للسيارة '+mvSel.plate);
-  mvSel.plate='';$mv('mvRecv').value='';$mv('mvNote').value='';$mv('mvPt').value='';$mv('mvVehQ').value='';mvVehShow(false);mvNow('mvSent');
+  mvSel.plate='';mvSel.from='';mvSel.to='';$mv('mvFromBox')._reset();$mv('mvToBox')._reset();$mv('mvRecv').value='';$mv('mvNote').value='';$mv('mvPt').value='';$mv('mvVehQ').value='';mvVehShow(false);mvNow('mvSent');$mv('mvErr').textContent='';
   await mvLoad();
 }
 
@@ -7618,13 +7618,13 @@ function mvDayTable(arr){
   wrap.appendChild(mvEl('div','mv-sum','الإجمالي '+mvN(arr.length)+' · مكتملة '+mvN(done)+' · مفتوحة '+mvN(arr.length-done-canc)+(canc?' · ملغاة '+mvN(canc):'')));
   var tw=mvEl('div','mv-tw'),t=document.createElement('table');t.className='mv-tbl';
   var hr=document.createElement('tr');
-  ['اللوحة','الحالة','الطالبة','المستقبلة','المريض'].concat(MV_F.map(function(f){return f.l}),['الاستجابة','البقاء']).forEach(function(h){hr.appendChild(mvEl('th','',h))});
+  ['اللوحة','الحالة','الطالبة','المستقبلة','موقع السيارة','المريض'].concat(MV_F.map(function(f){return f.l}),['الاستجابة','البقاء']).forEach(function(h){hr.appendChild(mvEl('th','',h))});
   var th=document.createElement('thead');th.appendChild(hr);t.appendChild(th);
   var tb=document.createElement('tbody');
   arr.forEach(function(m){
     var tr=document.createElement('tr');if(m.cancelled)tr.className='off';
     var d=mvDurs(m),st=mvStatus(m);
-    var cells=[m.plate,st.t,m.from_facility,m.to_facility,mvSplit(m.note).pt||'—'].concat(MV_F.map(function(f){return m[f.k]?mvFmtT(m[f.k],m.t_sent):'—'}),[mvFmtDur(d.resp)||'—',mvFmtDur(d.stay)||'—']);
+    var cells=[m.plate,st.t,m.from_facility,m.to_facility,m.origin_location||'—',mvSplit(m.note).pt||'—'].concat(MV_F.map(function(f){return m[f.k]?mvFmtT(m[f.k],m.t_sent):'—'}),[mvFmtDur(d.resp)||'—',mvFmtDur(d.stay)||'—']);
     cells.forEach(function(c,i){var td=mvEl('td',i>=cells.length-2?'key':'',c);tr.appendChild(td)});
     tb.appendChild(tr)});
   t.appendChild(tb);tw.appendChild(t);wrap.appendChild(tw);return wrap}
