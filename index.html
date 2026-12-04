@@ -6961,15 +6961,15 @@ function ambStale(r){return ambLive&&!!r.updated_at&&(Date.now()-new Date(r.upda
 async function ambConfirm(plate){
   if(!ambCanEdit()||!ambLive)return;
   const r=ambRows.find(x=>x.plate===plate);if(!r)return;
-  const {data:upd,error}=await supabaseClient.from('ambulances').update({note:r.note||''}).eq('plate',plate).select('plate');
-  if(error||!upd||!upd.length){toast('❌ تعذر التأكيد: '+(error?(error.message||error.code):'لا توجد صلاحية كتابة'));return}
+  const {error}=await supabaseClient.rpc('jz_amb_set',{p_plate:plate,p_note:r.note||''});
+  if(error){toast('❌ تعذر التأكيد: '+ambErrText(error));return}
   r.updated_at=new Date().toISOString();renderAmb();toast('✅ تم تأكيد حالة '+plate);
 }
 async function ambConfirmAll(){
   if(!ambCanEdit()||!ambLive)return;
-  if(!confirm('تأكيد أن حالة جميع السيارات المعروضة صحيحة اليوم؟'))return;
-  const {data:upd,error}=await supabaseClient.from('ambulances').update({updated_at:new Date().toISOString()}).neq('plate','').select('plate');
-  if(error||!upd||!upd.length){toast('❌ تعذر التأكيد: '+(error?(error.message||error.code):'لا توجد صلاحية كتابة'));return}
+  if(!confirm('تأكيد أن حالة جميع السيارات صحيحة اليوم؟'))return;
+  const {error}=await supabaseClient.rpc('jz_amb_confirm_all');
+  if(error){toast('❌ تعذر التأكيد: '+ambErrText(error));return}
   toast('✅ تم تأكيد حالة كل السيارات');loadAmbulances(true);
 }
 async function ambShowHistory(plate){
@@ -6981,6 +6981,13 @@ async function ambShowHistory(plate){
   ov.addEventListener('click',e=>{if(e.target===ov||e.target.id==='ambHistClose')ov.remove()});
   document.body.appendChild(ov);
 }
+function ambErrText(e){const m=(e&&(e.message||e.code))||'';
+  if(m.includes('plate_not_found'))return 'السيارة غير موجودة بهذا الرقم في الجدول';
+  if(m.includes('not_allowed'))return 'لا توجد صلاحية';
+  if(m.includes('location_admin_only'))return 'تغيير الموقع للمدير فقط';
+  if(m.includes('bad_status'))return 'حالة غير صالحة';
+  if(m.includes('Could not find the function')||m.includes('jz_amb_'))return 'شغّل ملف SQL v40 أولاً';
+  return m;}
 async function ambDiag(){
   let info='تعذر التشخيص (شغّل ملف SQL v39)';
   try{const {data,error}=await supabaseClient.rpc('jz_whoami');if(!error&&data){
@@ -7018,26 +7025,24 @@ function ambMoveDialog(plate){
 }
 async function ambSetLocation(plate,loc){
   if(!ambAdmin()||!ambLive)return false;
-  const {data:upd,error}=await supabaseClient.from('ambulances').update({location:loc,lat:null,lng:null}).eq('plate',plate).select('plate,location');
-  if(error){toast('❌ تعذر نقل السيارة: '+(error.message||error.code||''));return false}
-  if(!upd||!upd.length){toast('❌ لم يُحفظ النقل: لا توجد صلاحية كتابة');ambDiag();return false}
+  const {error}=await supabaseClient.rpc('jz_amb_set',{p_plate:plate,p_location:loc});
+  if(error){toast('❌ تعذر نقل السيارة: '+ambErrText(error));return false}
   toast('✅ نُقلت '+plate+' إلى '+loc);await loadAmbulances(true);return true;
 }
 async function ambSetStatus(plate,status){
   if(!ambCanEdit())return;
   if(!ambLive){toast('⚠️ الجدول غير مربوط — شغّل ملف SQL أولاً');return}
-  const {data:upd,error}=await supabaseClient.from('ambulances').update({status}).eq('plate',plate).select('plate,status');
-  if(error){toast('❌ تعذر حفظ الحالة: '+(error.message||error.code||''));loadAmbulances(true);return}
-  if(!upd||!upd.length){toast('❌ لم يُحفظ التغيير: لا توجد صلاحية كتابة (RLS) أو السيارة غير موجودة في الجدول');ambDiag();return}
-  const r=ambRows.find(x=>x.plate===plate);if(r)r.status=status;renderAmb();toast('✅ تم تحديث حالة '+plate);
+  const {error}=await supabaseClient.rpc('jz_amb_set',{p_plate:plate,p_status:status});
+  if(error){toast('❌ لم يُحفظ التغيير: '+ambErrText(error));loadAmbulances(true);return}
+  const r=ambRows.find(x=>x.plate===plate);if(r){r.status=status;r.updated_at=new Date().toISOString()}renderAmb();toast('✅ تم تحديث حالة '+plate);
 }
 async function ambEditNote(plate){
   if(!ambCanEdit()||!ambLive)return;
   const r=ambRows.find(x=>x.plate===plate);if(!r)return;
   const v=prompt('ملاحظة السيارة '+plate,r.note||'');if(v===null)return;
-  const {data:upd,error}=await supabaseClient.from('ambulances').update({note:v.trim()}).eq('plate',plate).select('plate');
-  if(error||!upd||!upd.length){toast('❌ لم تُحفظ الملاحظة: '+(error?(error.message||error.code):'لا توجد صلاحية كتابة'));return}
-  r.note=v.trim();renderAmbTable();
+  const {error}=await supabaseClient.rpc('jz_amb_set',{p_plate:plate,p_note:v.trim()});
+  if(error){toast('❌ لم تُحفظ الملاحظة: '+ambErrText(error));return}
+  r.note=v.trim();r.updated_at=new Date().toISOString();renderAmb();
 }
 function ambApply(){const n={};ambRows.forEach(r=>{if(r._own)return;const p=ambPos[r.location];if(!p){r.lat=null;r.lng=null;return}const key=p[0]+','+p[1],i=n[key]=(n[key]||0)+1,d=0.006*Math.ceil(i/6);r.lat=p[0]+d*Math.sin(i*2.4);r.lng=p[1]+d*Math.cos(i*2.4)})}
 async function ambMigrateLocal(dbLoc){
@@ -7053,8 +7058,8 @@ async function ambMigrateLocal(dbLoc){
 }
 async function ambSavePos(name,lat,lng){
   const prev=ambPos[name];ambPos[name]=[lat,lng];
-  try{const {data:up,error}=await supabaseClient.from('ambulance_locations').upsert({location:name,lat,lng}).select();if(error||!up||!up.length)throw (error||new Error('no rows'));toast('✅ حُفظ موقع '+name+' لجميع الأجهزة')}
-  catch(e){if(prev)ambPos[name]=prev;else delete ambPos[name];toast('❌ لم يُحفظ الموقع — تحقق من الصلاحية أو الاتصال')}
+  try{const {error}=await supabaseClient.rpc('jz_amb_loc_set',{p_location:name,p_lat:lat,p_lng:lng});if(error)throw error;toast('✅ حُفظ موقع '+name+' لجميع الأجهزة')}
+  catch(e){if(prev)ambPos[name]=prev;else delete ambPos[name];toast('❌ لم يُحفظ الموقع: '+ambErrText(e))}
   ambApply();renderAmb();
 }
 function ambStartPlace(i){ambPlace=ambLocs()[i].name;renderAmbLocs();window.scrollTo({top:document.getElementById('ambLeaf').offsetTop-80,behavior:'smooth'})}
