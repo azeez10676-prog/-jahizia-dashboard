@@ -1345,6 +1345,7 @@ html,body{background:#06182b!important}
   <button class="side-link" data-nav="capacity" onclick="showCapacityPage();setActiveNav('capacity')"><span class="ico">▱</span><span>الطاقة الاستيعابية</span></button>
   <button class="side-link" data-nav="weather" onclick="showWeatherPage();setActiveNav('weather')"><span class="ico">☁</span><span>الحالة المطرية</span></button>
   <button class="side-link" data-nav="ambulance" onclick="showSectionPage('ambulancePage','ambulance');loadAmbulances()"><span class="ico">🚑</span><span>النقل الإسعافي</span></button>
+  <button class="side-link" id="navMovements" data-nav="movements" style="display:none" onclick="mvOpen()"><span class="ico">🧭</span><span>التحركات الإسعافية</span></button>
   <button class="side-link" data-nav="reports" onclick="showSectionPage('reportsPage','reports')"><span class="ico">▥</span><span>التقارير والإحصائيات</span></button>
   <button class="side-link" data-nav="audit" onclick="showSectionPage('auditPage','audit')"><span class="ico">▤</span><span>سجل التدقيق</span></button>
 
@@ -1472,6 +1473,112 @@ html,body{background:#06182b!important}
 
   <div id="facilities"></div>
 
+</div>
+
+<style id="movements-v42">
+#movementsPage .mv-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+#movementsPage .mv-k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+#movementsPage .mv-k b{display:block;font-size:26px;font-weight:700;line-height:1.3}
+#movementsPage .mv-k span{font-size:12px;color:var(--muted)}
+#movementsPage .mv-k.warn b{color:var(--orange)}
+#movementsPage .mv-k.ok b{color:var(--green)}
+#movementsPage .mv-grid{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:1000px){#movementsPage .mv-grid{grid-template-columns:minmax(0,1fr)}}
+#movementsPage .mv-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+#movementsPage .mv-box h3{margin:0 0 6px;font-size:15px}
+#movementsPage .mv-lab{display:block;font-size:12px;color:var(--muted);margin:12px 0 4px}
+#movementsPage .mv-in{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:14px;min-height:42px}
+#movementsPage .mv-cb{position:relative}
+#movementsPage .mv-dd{position:absolute;z-index:30;left:0;right:0;top:100%;margin-top:4px;max-height:240px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px var(--shadow)}
+#movementsPage .mv-dd button,.jz-md .mv-dd button{display:block;width:100%;text-align:start;padding:11px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);font-size:14px}
+.jz-md .mv-cb{position:relative}
+.jz-md .mv-dd{position:absolute;z-index:30;left:0;right:0;top:100%;margin-top:4px;max-height:220px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.jz-md .mv-in{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:14px;min-height:42px}
+#movementsPage .mv-hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+#movementsPage .mv-vlist{max-height:290px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:6px}
+#movementsPage .mv-veh{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);text-align:start}
+#movementsPage .mv-veh.sel{background:#2563eb1f;box-shadow:inset 0 0 0 2px var(--blue)}
+#movementsPage .mv-veh small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+#movementsPage .mv-dist{font-weight:700;color:var(--blue);white-space:nowrap;font-size:13px}
+#movementsPage .mv-empty{padding:16px;text-align:center;color:var(--muted);font-size:13px}
+#movementsPage .mv-btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:14px;min-height:44px}
+#movementsPage .mv-btn.sm{padding:8px 12px;min-height:38px;font-size:13px}
+#movementsPage .mv-btn2,.jz-md .mv-btn2{background:#f1f5f9;color:#334155;border:0;border-radius:10px;padding:8px 12px;font-size:13px;min-height:38px}
+body.dark #movementsPage .mv-btn2,body.dark .jz-md .mv-btn2{background:#243049;color:#e2e8f0}
+.jz-md .mv-btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;min-height:42px}
+#movementsPage .mv-row{display:flex;gap:8px;align-items:flex-end}
+#movementsPage .mv-row>div{flex:1;min-width:0}
+#movementsPage .mv-err{font-size:13px;color:var(--red);min-height:18px;margin-top:8px}
+#movementsPage .mv-card{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--card)}
+#movementsPage .mv-card.off{opacity:.55}
+#movementsPage .mv-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#movementsPage .mv-plate{font-weight:700;font-size:15px}
+#movementsPage .mv-type{font-size:11px;color:var(--muted);margin-inline-start:6px}
+#movementsPage .mv-badge{font-size:12px;padding:3px 10px;border-radius:999px;font-weight:700}
+#movementsPage .mv-route{margin:8px 0 2px;font-size:13px;line-height:1.7}
+#movementsPage .mv-route small{color:var(--muted);font-size:12px}
+#movementsPage .mv-tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px;margin:8px 0}
+#movementsPage .mv-st{border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:11px;background:transparent;color:var(--muted);text-align:start;min-height:46px}
+#movementsPage .mv-st b{display:block;font-size:13px;color:var(--text);margin-top:2px}
+#movementsPage .mv-st.done{border-color:#16834b66;background:#16834b14}
+#movementsPage .mv-st.next{border-color:var(--blue);border-style:dashed}
+#movementsPage .mv-dur{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#movementsPage .mv-dur span{font-size:12px;padding:3px 9px;border-radius:8px;background:#2563eb14}
+#movementsPage .mv-dur .key{background:#d9770624;font-weight:700}
+#movementsPage .mv-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#movementsPage .mv-bar{display:flex;gap:8px;margin-bottom:10px}
+#movementsPage .mv-bar .mv-in{flex:1}
+#movementsPage .mv-bar select.mv-in{flex:0 0 130px;width:auto}
+</style>
+<!-- AMBULANCE MOVEMENTS -->
+<div class="section" id="movementsPage" style="display:none">
+  <div class="title">🧭 التحركات الإسعافية</div>
+  <div class="subline">تسجيل نقل الحالات بين المنشآت بأوقاتها وحساب زمن الاستجابة والبقاء. <span id="mvSrc"></span></div>
+  <div class="capacity-toolbar">
+    <button class="secondary" onclick="showDashboardPage()">↩️ العودة للوحة المتابعة</button>
+    <button class="neutral" onclick="mvLoad()">🔄 تحديث</button>
+    <button class="neutral" onclick="mvShift(-1)">اليوم السابق</button>
+    <input type="date" id="mvDate" class="mv-in" style="width:auto;min-height:38px;padding:6px 10px" onchange="mvDateChange()">
+    <button class="neutral" onclick="mvShift(1)">اليوم التالي</button>
+    <button class="neutral" onclick="mvToday()">اليوم</button>
+  </div>
+  <div class="mv-kpis" id="mvKpis"></div>
+  <div class="mv-grid">
+    <div class="mv-box" id="mvFormBox">
+      <h3>➕ تحرك جديد (نقل حالة)</h3>
+      <div class="mv-hint">اختر المنشأة الطالبة فتظهر السيارات الجاهزة مرتبة من الأقرب إلى الأبعد.</div>
+      <label class="mv-lab">المنشأة الطالبة (اكتب جزءاً من الاسم للبحث)</label>
+      <div id="mvFromBox"></div>
+      <label class="mv-lab">المنشأة المستقبلة للحالة</label>
+      <div id="mvToBox"></div>
+      <label class="mv-lab" for="mvVehQ">السيارة</label>
+      <input class="mv-in" id="mvVehQ" placeholder="بحث برقم اللوحة أو موقع السيارة" oninput="mvVehRender()">
+      <div class="mv-hint" id="mvVehHead"></div>
+      <div class="mv-vlist" id="mvVehList"></div>
+      <div class="mv-row">
+        <div><label class="mv-lab" for="mvSent">وقت إرسال البلاغ</label><input type="datetime-local" class="mv-in" id="mvSent"></div>
+        <button type="button" class="mv-btn2" onclick="mvNow('mvSent')">الآن</button>
+      </div>
+      <div class="mv-row">
+        <div><label class="mv-lab" for="mvRecv">وقت استلام البلاغ (اختياري)</label><input type="datetime-local" class="mv-in" id="mvRecv"></div>
+        <button type="button" class="mv-btn2" onclick="mvNow('mvRecv')">الآن</button>
+      </div>
+      <label class="mv-lab" for="mvNote">ملاحظة (اختياري)</label>
+      <input class="mv-in" id="mvNote" placeholder="مثال: حالة طارئة">
+      <div class="mv-err" id="mvErr"></div>
+      <button type="button" class="mv-btn" style="width:100%" onclick="mvStart()">بدء التحرك</button>
+    </div>
+    <div class="mv-box">
+      <h3>تحركات <span id="mvDayLabel"></span></h3>
+      <div class="mv-bar">
+        <input class="mv-in" id="mvQ" placeholder="بحث باللوحة أو اسم المنشأة" oninput="mvListRender()">
+        <select class="mv-in" id="mvF" onchange="mvListRender()">
+          <option value="">الكل</option><option value="open">مفتوحة</option><option value="done">مكتملة</option><option value="cancelled">ملغاة</option>
+        </select>
+      </div>
+      <div id="mvList"></div>
+    </div>
+  </div>
 </div>
 
 <!-- AMBULANCE TRANSPORT -->
@@ -2485,6 +2592,7 @@ async function logout(){
   stopCapacityRealtime();
   stopWeatherRealtime();
   ambRealtimeStop();
+  try{mvRealtimeStop()}catch(e){}
 
   await supabaseClient.auth.signOut();
 
@@ -2574,6 +2682,7 @@ async function startApp(){
   document.getElementById("loginPage").style.display="none";
 
   document.getElementById("app").style.display="block";
+  {const nm=document.getElementById('navMovements');if(nm)nm.style.display=(profile&&profile.role==='admin')?'':'none';}
   updateOperationalClock();
   if(!window.__operationalClockTimer){
     window.__operationalClockTimer = setInterval(updateOperationalClock, 15000);
@@ -7297,6 +7406,250 @@ function jzRefresh(){
  .dashboard-home .pro-map .jz-map-banner{align-items:flex-start!important;flex-direction:column!important}
 }
 </style>
+
+<script id="movements-v42-js">
+var mvDay=new Date();mvDay.setHours(0,0,0,0);
+var mvRows=[],mvLive=false,mvDayIds=new Set(),mvRt=null,mvRtTimer=null,mvSel={from:'',to:'',plate:''},mvInit=false,mvTickT=null,mvBusy=false;
+var MV_F=[
+ {k:'t_sent',l:'إرسال البلاغ'},{k:'t_received',l:'استلام البلاغ'},{k:'t_arrive_req',l:'الوصول للطالبة'},
+ {k:'t_depart_req',l:'التحرك للمستقبلة'},{k:'t_arrive_rec',l:'الوصول للمستقبلة'},{k:'t_depart_rec',l:'مغادرة المستقبلة'},{k:'t_return',l:'العودة للموقع'}];
+var MV_BTN={t_received:'تم استلام البلاغ',t_arrive_req:'وصلت للمنشأة الطالبة',t_depart_req:'تحركت للمنشأة المستقبلة',t_arrive_rec:'وصلت للمنشأة المستقبلة',t_depart_rec:'غادرت المنشأة المستقبلة',t_return:'عادت لموقعها'};
+function $mv(i){return document.getElementById(i)}
+function mvN(x){return Number(x).toLocaleString('ar-SA')}
+function mvNorm(t){return String(t==null?'':t).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632)}).replace(/\s+/g,'')}
+function mvFmtT(iso,ref){if(!iso)return '—';var d=new Date(iso);var t=d.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});
+  if(ref){var a=new Date(ref);a.setHours(0,0,0,0);var b=new Date(d);b.setHours(0,0,0,0);var k=Math.round((b-a)/864e5);if(k>0)t+=' (+'+mvN(k)+' يوم)'}return t}
+function mvFmtDur(ms){if(ms==null||isNaN(ms)||ms<0)return null;var m=Math.round(ms/60000);if(m<60)return mvN(m)+' د';var h=Math.floor(m/60),r=m%60;return mvN(h)+' س'+(r?' '+mvN(r)+' د':'')}
+function mvLocalInput(d){var p=function(x){return String(x).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())}
+function mvToIso(v){if(!v)return null;var d=new Date(v);return isNaN(d)?null:d.toISOString()}
+function mvNow(id){$mv(id).value=mvLocalInput(new Date())}
+function mvErr(e){var m=(e&&(e.message||e.code))||'';
+  var map={plate_busy:'هذه السيارة لديها تحرك مفتوح بالفعل',plate_out_of_service:'السيارة خارج الخدمة',plate_not_found:'السيارة غير موجودة في السجل',same_facility:'المنشأة الطالبة والمستقبلة نفس المنشأة',bad_order:'ترتيب الأوقات غير منطقي: وقت لاحق قبل وقت سابق',future_time:'لا يمكن تسجيل وقت في المستقبل',clear_blocked:'امسح الأوقات اللاحقة أولاً',sent_required:'وقت إرسال البلاغ مطلوب',cancelled:'التحرك ملغى',already_closed:'لا يمكن إلغاء تحرك مكتمل',not_allowed:'لا توجد صلاحية',missing_data:'أكمل البيانات المطلوبة'};
+  for(var k in map){if(m.indexOf(k)>-1)return map[k]}
+  if(m.indexOf('duplicate key')>-1)return map.plate_busy;
+  if(m.indexOf('Could not find')>-1||m.indexOf('does not exist')>-1||m.indexOf('relation')>-1)return 'شغّل ملف SQL v42 أولاً';
+  return m||'خطأ غير معروف'}
+function mvBusySet(){var s=new Set();mvRows.forEach(function(m){if(!m.t_return&&!m.cancelled)s.add(m.plate)});return s}
+function mvHi(m){var h=-1;MV_F.forEach(function(f,i){if(m[f.k])h=i});return h}
+function mvStatus(m){
+  if(m.cancelled)return{t:'ملغى',bg:'#64748b24',c:'var(--muted)'};
+  var h=mvHi(m);
+  if(h<=0)return{t:'بلاغ مُرسل',bg:'#d9770624',c:'var(--orange)'};
+  if(h===1)return{t:'تم استلام البلاغ',bg:'#d9770624',c:'var(--orange)'};
+  if(h===2)return{t:'عند المنشأة الطالبة',bg:'#2563eb1f',c:'var(--blue)'};
+  if(h===3)return{t:'في الطريق للمستقبلة',bg:'#7c3aed1f',c:'var(--purple)'};
+  if(h===4)return{t:'عند المنشأة المستقبلة',bg:'#7c3aed1f',c:'var(--purple)'};
+  if(h===5)return{t:'عائدة لموقعها',bg:'#2563eb1f',c:'var(--blue)'};
+  return{t:'مكتمل',bg:'#16834b1f',c:'var(--green)'}}
+function mvDiff(m,a,b){return (m[a]&&m[b])?(new Date(m[b])-new Date(m[a])):null}
+function mvDurs(m){return{resp:mvDiff(m,'t_sent','t_arrive_req'),recv:mvDiff(m,'t_sent','t_received'),prep:mvDiff(m,'t_arrive_req','t_depart_req'),trans:mvDiff(m,'t_depart_req','t_arrive_rec'),stay:mvDiff(m,'t_arrive_rec','t_depart_rec'),ret:mvDiff(m,'t_depart_rec','t_return'),total:mvDiff(m,'t_sent','t_return')}}
+
+/* ---------- فتح الصفحة والتحميل ---------- */
+async function mvOpen(){
+  showSectionPage('movementsPage','movements');
+  if(!mvInit){mvBuildForm();mvInit=true}
+  $mv('mvDate').value=mvLocalInput(mvDay).slice(0,10);
+  try{if(typeof ambRows==='undefined'||!ambRows.length)await loadAmbulances()}catch(e){}
+  await mvLoad();
+  mvRealtimeStart();
+  if(!mvTickT)mvTickT=setInterval(function(){var p=$mv('movementsPage');if(p&&p.style.display!=='none'&&mvLive){mvVehRender();mvListRender()}},30000);
+}
+async function mvLoad(){
+  var start=mvDay.toISOString(),end=new Date(mvDay.getTime()+864e5).toISOString();
+  var r=await Promise.all([
+    supabaseClient.from('ambulance_movements').select('*').is('t_return',null).eq('cancelled',false).order('t_sent',{ascending:false}),
+    supabaseClient.from('ambulance_movements').select('*').gte('t_sent',start).lt('t_sent',end).order('t_sent',{ascending:false})]);
+  var err=r[0].error||r[1].error;
+  if(err){mvLive=false;$mv('mvSrc').innerHTML='<span style="color:var(--red)">⚠️ '+escapeHtml(mvErr(err))+'</span>';mvRows=[];mvDayIds=new Set();mvRender();return}
+  mvLive=true;$mv('mvSrc').textContent='';
+  var map=new Map();(r[0].data||[]).forEach(function(m){map.set(m.id,m)});
+  mvDayIds=new Set();(r[1].data||[]).forEach(function(m){map.set(m.id,m);mvDayIds.add(m.id)});
+  mvRows=Array.from(map.values());
+  mvRender();
+}
+function mvShift(d){mvDay.setDate(mvDay.getDate()+d);$mv('mvDate').value=mvLocalInput(mvDay).slice(0,10);mvLoad()}
+function mvToday(){mvDay=new Date();mvDay.setHours(0,0,0,0);$mv('mvDate').value=mvLocalInput(mvDay).slice(0,10);mvLoad()}
+function mvDateChange(){var v=$mv('mvDate').value;if(!v)return;mvDay=new Date(v+'T00:00:00');mvLoad()}
+function mvRealtimeStart(){if(mvRt||!mvLive)return;
+  mvRt=supabaseClient.channel('jahizia-movements-realtime').on('postgres_changes',{event:'*',schema:'public',table:'ambulance_movements'},function(){clearTimeout(mvRtTimer);mvRtTimer=setTimeout(mvLoad,400)}).subscribe()}
+function mvRealtimeStop(){if(mvRt){try{supabaseClient.removeChannel(mvRt)}catch(e){}mvRt=null}clearTimeout(mvRtTimer);if(mvTickT){clearInterval(mvTickT);mvTickT=null}mvInit=false}
+
+/* ---------- قائمة منسدلة مع بحث سريع ---------- */
+function mvCombo(el,ph,initial,onPick){
+  el.classList.add('mv-cb');el.innerHTML='';
+  var inp=document.createElement('input');inp.className='mv-in';inp.placeholder=ph;inp.autocomplete='off';inp.value=initial||'';
+  var dd=document.createElement('div');dd.className='mv-dd';dd.style.display='none';
+  el.appendChild(inp);el.appendChild(dd);
+  function fill(){
+    var q=mvNorm(inp.value);dd.innerHTML='';
+    var items=AMB_HOSP.map(function(h){return h.name}).filter(function(n){return !q||mvNorm(n).indexOf(q)>-1});
+    if(!items.length){var e=document.createElement('div');e.className='mv-empty';e.textContent='لا توجد منشأة بهذا الاسم';dd.appendChild(e)}
+    items.forEach(function(n){var b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=function(){inp.value=n;dd.style.display='none';onPick(n)};dd.appendChild(b)});
+  }
+  inp.addEventListener('focus',function(){fill();dd.style.display='block'});
+  inp.addEventListener('input',function(){onPick('');fill();dd.style.display='block'});
+  function outside(ev){if(!document.body.contains(el)){document.removeEventListener('click',outside);return}if(!el.contains(ev.target))dd.style.display='none'}
+  document.addEventListener('click',outside);
+  el._reset=function(){inp.value='';dd.style.display='none'};
+}
+function mvBuildForm(){
+  mvCombo($mv('mvFromBox'),'ابحث باسم المنشأة الطالبة…','',function(v){mvSel.from=v;mvVehRender()});
+  mvCombo($mv('mvToBox'),'ابحث باسم المنشأة المستقبلة…','',function(v){mvSel.to=v});
+  mvNow('mvSent');
+}
+
+/* ---------- قائمة السيارات الأقرب فالأقرب ---------- */
+function mvVehRender(){
+  var box=$mv('mvVehList');if(!box)return;box.innerHTML='';
+  var q=mvNorm($mv('mvVehQ').value);
+  var from=AMB_HOSP.filter(function(h){return h.name===mvSel.from})[0];
+  var busy=mvBusySet();
+  var all=(typeof ambRows!=='undefined'?ambRows:[]).filter(function(r){return r.status==='جاهزة'&&!busy.has(r.plate)});
+  var c=all.filter(function(r){return !q||mvNorm(r.plate).indexOf(q)>-1||mvNorm(r.location).indexOf(q)>-1}).map(function(r){
+    return{r:r,d:(from&&r.lat!=null&&r.lng!=null)?ambKm({lat:from.lat,lng:from.lng},{lat:r.lat,lng:r.lng}):null}});
+  c.sort(function(a,b){if(a.d==null&&b.d==null)return String(a.r.plate).localeCompare(String(b.r.plate),'ar');if(a.d==null)return 1;if(b.d==null)return -1;return a.d-b.d});
+  if(mvSel.plate&&!all.some(function(r){return r.plate===mvSel.plate}))mvSel.plate='';
+  $mv('mvVehHead').textContent=(from?'الأقرب إلى '+from.name:'اختر المنشأة الطالبة لعرض الأقرب أولاً')+' — '+mvN(c.length)+' سيارة جاهزة غير متحركة';
+  if(!c.length){var e=document.createElement('div');e.className='mv-empty';e.textContent=all.length?'لا توجد سيارة بهذا البحث':'لا توجد سيارات جاهزة متاحة (أو لم يُربط جدول السيارات)';box.appendChild(e);return}
+  c.forEach(function(x){
+    var b=document.createElement('button');b.type='button';b.className='mv-veh'+(mvSel.plate===x.r.plate?' sel':'');
+    var l=document.createElement('div');var p=document.createElement('b');p.textContent=x.r.plate+'  ·  '+x.r.type;var s=document.createElement('small');s.textContent=x.r.location;l.appendChild(p);l.appendChild(s);
+    var d=document.createElement('span');d.className='mv-dist';d.textContent=from?(x.d!=null?mvN(Math.round(x.d*10)/10)+' كم':'موقع غير محدد'):'';
+    b.appendChild(l);b.appendChild(d);
+    b.onclick=function(){mvSel.plate=x.r.plate;mvVehRender()};
+    box.appendChild(b)});
+}
+
+/* ---------- بدء تحرك ---------- */
+async function mvStart(){
+  var er=$mv('mvErr');er.textContent='';
+  if(!mvLive){er.textContent='شغّل ملف SQL v42 أولاً';return}
+  if(!mvSel.from){er.textContent='اختر المنشأة الطالبة من القائمة';return}
+  if(!mvSel.to){er.textContent='اختر المنشأة المستقبلة من القائمة';return}
+  if(mvSel.from===mvSel.to){er.textContent='المنشأة الطالبة والمستقبلة نفس المنشأة';return}
+  if(!mvSel.plate){er.textContent='اختر السيارة';return}
+  var sent=mvToIso($mv('mvSent').value),recv=mvToIso($mv('mvRecv').value);
+  if(!sent){er.textContent='أدخل وقت إرسال البلاغ';return}
+  if(recv&&new Date(recv)<new Date(sent)){er.textContent='وقت الاستلام قبل وقت الإرسال';return}
+  if(new Date(sent)>Date.now()+6e5||(recv&&new Date(recv)>Date.now()+6e5)){er.textContent='لا يمكن تسجيل وقت في المستقبل';return}
+  if(mvBusy)return;mvBusy=true;
+  var r=await supabaseClient.rpc('jz_mv_start',{p_plate:mvSel.plate,p_from:mvSel.from,p_to:mvSel.to,p_sent:sent,p_received:recv,p_note:$mv('mvNote').value.trim()});
+  mvBusy=false;
+  if(r.error){er.textContent='❌ '+mvErr(r.error);return}
+  toast('✅ بدأ التحرك للسيارة '+mvSel.plate);
+  mvSel.plate='';$mv('mvRecv').value='';$mv('mvNote').value='';$mv('mvVehQ').value='';mvNow('mvSent');
+  await mvLoad();
+}
+
+/* ---------- المؤشرات والقائمة ---------- */
+function mvRender(){mvKpis();mvVehRender();mvListRender()}
+function mvKpis(){
+  var openRows=mvRows.filter(function(m){return !m.t_return&&!m.cancelled});
+  var ready=(typeof ambRows!=='undefined'?ambRows:[]).filter(function(r){return r.status==='جاهزة'});
+  var openPlates=new Set(openRows.map(function(m){return m.plate}));
+  var busyReady=ready.filter(function(r){return openPlates.has(r.plate)}).length;
+  var day=mvRows.filter(function(m){return mvDayIds.has(m.id)&&!m.cancelled});
+  var done=day.filter(function(m){return m.t_return});
+  function avg(key){var v=day.map(function(m){return mvDurs(m)[key]}).filter(function(x){return x!=null&&x>=0});return v.length?mvFmtDur(v.reduce(function(a,b){return a+b},0)/v.length):'—'}
+  var isToday=mvDay.getTime()===new Date(new Date().setHours(0,0,0,0)).getTime();
+  var lab=isToday?'اليوم':mvDay.toLocaleDateString('ar-SA',{day:'numeric',month:'short'});
+  $mv('mvDayLabel').textContent=lab;
+  var K=[['متحركة الآن',mvN(openRows.length),'warn'],['متوفرة',mvN(ready.length-busyReady),'ok'],['تحركات '+lab,mvN(day.length),''],['مكتملة',mvN(done.length),''],['متوسط الاستجابة',avg('resp'),''],['متوسط البقاء',avg('stay'),'']];
+  $mv('mvKpis').innerHTML=K.map(function(k){return '<div class="mv-k '+k[2]+'"><b>'+escapeHtml(k[1])+'</b><span>'+escapeHtml(k[0])+'</span></div>'}).join('');
+}
+function mvListRender(){
+  var L=$mv('mvList');if(!L)return;L.innerHTML='';
+  var q=mvNorm($mv('mvQ').value),f=$mv('mvF').value;
+  var arr=mvRows.filter(function(m){
+    var open=!m.t_return&&!m.cancelled;
+    if(f==='open'&&!open)return false;
+    if(f==='done'&&!(m.t_return&&!m.cancelled))return false;
+    if(f==='cancelled'&&!m.cancelled)return false;
+    return !q||mvNorm(m.plate).indexOf(q)>-1||mvNorm(m.from_facility).indexOf(q)>-1||mvNorm(m.to_facility).indexOf(q)>-1;
+  });
+  arr.sort(function(a,b){var ao=!a.t_return&&!a.cancelled?0:1,bo=!b.t_return&&!b.cancelled?0:1;if(ao!==bo)return ao-bo;return new Date(b.t_sent)-new Date(a.t_sent)});
+  if(!arr.length){var e=document.createElement('div');e.className='mv-empty';e.textContent=mvLive?'لا توجد تحركات في هذا اليوم':'لم يُربط جدول التحركات بعد';L.appendChild(e);return}
+  arr.forEach(function(m){L.appendChild(mvCard(m))});
+}
+function mvEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function mvCard(m){
+  var st=mvStatus(m),open=!m.t_return&&!m.cancelled,hi=mvHi(m);
+  var amb=(typeof ambRows!=='undefined'?ambRows:[]).filter(function(r){return r.plate===m.plate})[0];
+  var c=mvEl('div','mv-card'+(m.cancelled?' off':''));
+  var top=mvEl('div','mv-top');var pl=mvEl('div');var b=mvEl('span','mv-plate',m.plate);pl.appendChild(b);if(amb)pl.appendChild(mvEl('span','mv-type',amb.type));
+  var bd=mvEl('span','mv-badge',st.t);bd.style.background=st.bg;bd.style.color=st.c;top.appendChild(pl);top.appendChild(bd);c.appendChild(top);
+  var rt=mvEl('div','mv-route',m.from_facility+'  ←  '+m.to_facility);
+  var meta=[];if(m.origin_location)meta.push('الموقع الأصلي: '+m.origin_location);if(open)meta.push('منذ '+(mvFmtDur(Date.now()-new Date(m.t_sent))||'—')+' من إرسال البلاغ');if(m.note)meta.push(m.note);if(m.cancelled&&m.cancel_reason)meta.push('سبب الإلغاء: '+m.cancel_reason);
+  if(meta.length){rt.appendChild(document.createElement('br'));rt.appendChild(mvEl('small','',meta.join(' · ')))}
+  c.appendChild(rt);
+  var tl=mvEl('div','mv-tl');
+  MV_F.forEach(function(f,i){
+    var s=mvEl('button','mv-st'+(m[f.k]?' done':(open&&i===hi+1?' next':'')));s.type='button';
+    s.appendChild(mvEl('span','',f.l));s.appendChild(mvEl('b','',m[f.k]?mvFmtT(m[f.k],m.t_sent):'—'));
+    if(!m.cancelled)s.onclick=function(){mvEditTime(m.id,f.k)};
+    tl.appendChild(s)});
+  c.appendChild(tl);
+  var d=mvDurs(m),dur=mvEl('div','mv-dur');
+  [['الاستجابة','resp',1],['البقاء','stay',1],['الاستلام','recv',0],['التجهيز','prep',0],['النقل','trans',0],['العودة','ret',0],['الإجمالي','total',0]].forEach(function(x){
+    var t=mvFmtDur(d[x[1]]);if(t){dur.appendChild(mvEl('span',x[2]?'key':'',x[0]+': '+t))}});
+  if(dur.childNodes.length)c.appendChild(dur);
+  if(!m.cancelled){
+    var a=mvEl('div','mv-acts');
+    if(open){
+      var nexts=hi===0?['t_received','t_arrive_req']:(hi<6?[MV_F[hi+1].k]:[]);
+      nexts.forEach(function(k,j){var bt=mvEl('button','mv-btn sm',MV_BTN[k]);if(nexts.length>1&&j===0){bt.className='mv-btn2'}bt.type='button';bt.onclick=function(){mvMark(m.id,k)};a.appendChild(bt)})}
+    var ed=mvEl('button','mv-btn2','تعديل');ed.type='button';ed.onclick=function(){mvEditMeta(m.id)};a.appendChild(ed);
+    if(open){var cn=mvEl('button','mv-btn2','إلغاء التحرك');cn.type='button';cn.onclick=function(){mvCancel(m.id)};a.appendChild(cn)}
+    c.appendChild(a)}
+  return c;
+}
+
+/* ---------- تسجيل الأوقات والتعديل ---------- */
+async function mvSetTime(id,field,iso){
+  var r=await supabaseClient.rpc('jz_mv_set_time',{p_id:id,p_field:field,p_time:iso});
+  if(r.error){toast('❌ '+mvErr(r.error));return false}
+  return true}
+async function mvMark(id,field){
+  if(await mvSetTime(id,field,new Date().toISOString())){toast('✅ سُجّل الوقت');await mvLoad()}}
+function mvModal(title){
+  var ov=document.createElement('div');ov.className='jz-ov';var md=document.createElement('div');md.className='jz-md';
+  var h=mvEl('div','jz-head');h.appendChild(mvEl('b','',title));var x=mvEl('button','mv-btn2','إغلاق');x.type='button';x.onclick=function(){ov.remove()};h.appendChild(x);md.appendChild(h);
+  ov.appendChild(md);ov.addEventListener('click',function(e){if(e.target===ov)ov.remove()});document.body.appendChild(ov);return{ov:ov,md:md}}
+function mvEditTime(id,field){
+  var m=mvRows.filter(function(x){return x.id===id})[0];if(!m)return;
+  var f=MV_F.filter(function(x){return x.k===field})[0];
+  var M=mvModal('⏱️ '+f.l+' — '+m.plate);
+  var inp=document.createElement('input');inp.type='datetime-local';inp.className='mv-in';inp.value=mvLocalInput(m[field]?new Date(m[field]):new Date());
+  M.md.appendChild(inp);
+  var row=mvEl('div','');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';
+  var sv=mvEl('button','mv-btn','حفظ');sv.type='button';sv.onclick=async function(){var iso=mvToIso(inp.value);if(!iso){toast('⚠️ أدخل الوقت');return}if(await mvSetTime(id,field,iso)){M.ov.remove();toast('✅ حُفظ الوقت');mvLoad()}};
+  var nw=mvEl('button','mv-btn2','الآن');nw.type='button';nw.onclick=function(){inp.value=mvLocalInput(new Date())};
+  row.appendChild(sv);row.appendChild(nw);
+  if(field!=='t_sent'&&m[field]){var cl=mvEl('button','mv-btn2','مسح الوقت');cl.type='button';cl.onclick=async function(){if(await mvSetTime(id,field,null)){M.ov.remove();toast('✅ مُسح الوقت');mvLoad()}};row.appendChild(cl)}
+  M.md.appendChild(row);
+}
+function mvEditMeta(id){
+  var m=mvRows.filter(function(x){return x.id===id})[0];if(!m)return;
+  var M=mvModal('✏️ تعديل التحرك — '+m.plate);var st={from:m.from_facility,to:m.to_facility};
+  M.md.appendChild(mvEl('label','mv-lab','المنشأة الطالبة'));var a=mvEl('div');M.md.appendChild(a);mvCombo(a,'ابحث…',m.from_facility,function(v){st.from=v});
+  M.md.appendChild(mvEl('label','mv-lab','المنشأة المستقبلة'));var b=mvEl('div');M.md.appendChild(b);mvCombo(b,'ابحث…',m.to_facility,function(v){st.to=v});
+  M.md.appendChild(mvEl('label','mv-lab','ملاحظة'));var n=document.createElement('input');n.className='mv-in';n.value=m.note||'';M.md.appendChild(n);
+  var sv=mvEl('button','mv-btn','حفظ التعديل');sv.type='button';sv.style.marginTop='12px';
+  sv.onclick=async function(){
+    if(!st.from||!st.to){toast('⚠️ اختر المنشأتين من القائمة');return}
+    var r=await supabaseClient.rpc('jz_mv_meta',{p_id:id,p_from:st.from,p_to:st.to,p_note:n.value.trim()});
+    if(r.error){toast('❌ '+mvErr(r.error));return}
+    M.ov.remove();toast('✅ حُفظ التعديل');mvLoad()};
+  M.md.appendChild(sv);
+}
+async function mvCancel(id){
+  var m=mvRows.filter(function(x){return x.id===id})[0];if(!m)return;
+  if(!confirm('إلغاء تحرك السيارة '+m.plate+'؟ سيُستثنى من الإحصاءات وتعود متاحة.'))return;
+  var why=prompt('سبب الإلغاء (اختياري)','');if(why===null)return;
+  var r=await supabaseClient.rpc('jz_mv_cancel',{p_id:id,p_reason:why.trim()});
+  if(r.error){toast('❌ '+mvErr(r.error));return}
+  toast('✅ أُلغي التحرك');mvLoad()}
+</script>
 
 </body>
 </html>
