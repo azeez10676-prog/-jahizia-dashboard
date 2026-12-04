@@ -6976,17 +6976,59 @@ async function ambShowHistory(plate){
   if(!ambCanEdit()||!ambLive)return;
   const {data,error}=await supabaseClient.from('ambulance_status_log').select('*').eq('plate',plate).order('changed_at',{ascending:false}).limit(25);
   const ov=document.createElement('div');ov.className='jz-ov';
-  const rows=error?'<div class="jz-note">تعذر تحميل السجل (شغّل ملف SQL v37)</div>':(data&&data.length?data.map(x=>`<div class="jz-row" style="flex-direction:column;align-items:flex-start;gap:2px"><b>${escapeHtml(x.old_status||'—')} ← ${escapeHtml(x.new_status||'—')}</b><small>${fmtDate(x.changed_at)}${x.new_note?' • '+escapeHtml(x.new_note):''}</small></div>`).join(''):'<div class="jz-note">لا توجد تغييرات مسجّلة بعد</div>');
+  const rows=error?'<div class="jz-note">تعذر تحميل السجل (شغّل ملف SQL v37)</div>':(data&&data.length?data.map(x=>`<div class="jz-row" style="flex-direction:column;align-items:flex-start;gap:2px"><b>${x.old_location!==x.new_location&&x.old_location?`📍 ${escapeHtml(x.old_location)} ← ${escapeHtml(x.new_location||'—')}`:`${escapeHtml(x.old_status||'—')} ← ${escapeHtml(x.new_status||'—')}`}</b><small>${fmtDate(x.changed_at)}${x.new_note?' • '+escapeHtml(x.new_note):''}</small></div>`).join(''):'<div class="jz-note">لا توجد تغييرات مسجّلة بعد</div>');
   ov.innerHTML=`<div class="jz-md"><div class="jz-head"><b>📜 سجل ${escapeHtml(plate)}</b><button class="neutral" id="ambHistClose">إغلاق</button></div>${rows}</div>`;
   ov.addEventListener('click',e=>{if(e.target===ov||e.target.id==='ambHistClose')ov.remove()});
   document.body.appendChild(ov);
+}
+async function ambDiag(){
+  let info='تعذر التشخيص (شغّل ملف SQL v39)';
+  try{const {data,error}=await supabaseClient.rpc('jz_whoami');if(!error&&data){
+    info=`الدور في قاعدة البيانات: <b>${escapeHtml(String(data.role))}</b><br>مدير (admin): <b>${data.is_admin?'نعم':'لا'}</b><br>عدد السيارات المرئية لك: <b>${escapeHtml(String(data.ambulance_rows_visible))}</b><br><small style="color:var(--muted)">${escapeHtml(String(data.uid))}</small>`}}catch(e){}
+  const ov=document.createElement('div');ov.className='jz-ov';
+  ov.innerHTML=`<div class="jz-md"><div class="jz-head"><b>🔎 تشخيص الصلاحية</b><button class="neutral" id="ambDiagClose">إغلاق</button></div><div style="line-height:2">${info}</div></div>`;
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.id==='ambDiagClose')ov.remove()});
+  document.body.appendChild(ov);
+}
+function ambLocationChoices(){
+  const set=new Set();ambRows.forEach(r=>{if(r.location&&r.location!=='—')set.add(r.location)});
+  Object.keys(AMB_CMAP).forEach(k=>set.add(k));AMB_HOSP.forEach(h=>set.add(h.name));
+  return [...set].sort((a,b)=>a.localeCompare(b,'ar'));
+}
+function ambMoveDialog(plate){
+  if(!ambAdmin())return;
+  if(!ambLive){toast('⚠️ الجدول غير مربوط — شغّل ملف SQL أولاً');return}
+  const r=ambRows.find(x=>x.plate===plate);if(!r)return;
+  const ov=document.createElement('div');ov.className='jz-ov';
+  const opts=ambLocationChoices().map(l=>`<option value="${escapeAttr(l)}"${l===r.location?' selected':''}>${escapeHtml(l)}</option>`).join('');
+  ov.innerHTML=`<div class="jz-md"><div class="jz-head"><b>📍 نقل ${escapeHtml(plate)}</b><button class="neutral" id="ambMvClose">إغلاق</button></div>
+    <div style="margin-bottom:8px;font-size:13px;color:var(--muted)">الموقع الحالي: <b>${escapeHtml(r.location)}</b></div>
+    <select id="ambMvSel" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)">${opts}</select>
+    <div style="margin:10px 0 4px;font-size:12px;color:var(--muted)">أو اكتب موقعاً جديداً غير موجود في القائمة:</div>
+    <input id="ambMvNew" placeholder="موقع جديد (اختياري)" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)">
+    <div style="display:flex;gap:8px;margin-top:12px"><button id="ambMvSave" style="flex:1">💾 حفظ النقل</button></div></div>`;
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.id==='ambMvClose')ov.remove()});
+  document.body.appendChild(ov);
+  document.getElementById('ambMvSave').onclick=async()=>{
+    const loc=(document.getElementById('ambMvNew').value.trim()||document.getElementById('ambMvSel').value||'').trim();
+    if(!loc){toast('⚠️ اختر موقعاً');return}
+    if(loc===r.location){ov.remove();return}
+    const ok=await ambSetLocation(plate,loc);if(ok)ov.remove();
+  };
+}
+async function ambSetLocation(plate,loc){
+  if(!ambAdmin()||!ambLive)return false;
+  const {data:upd,error}=await supabaseClient.from('ambulances').update({location:loc,lat:null,lng:null}).eq('plate',plate).select('plate,location');
+  if(error){toast('❌ تعذر نقل السيارة: '+(error.message||error.code||''));return false}
+  if(!upd||!upd.length){toast('❌ لم يُحفظ النقل: لا توجد صلاحية كتابة');ambDiag();return false}
+  toast('✅ نُقلت '+plate+' إلى '+loc);await loadAmbulances(true);return true;
 }
 async function ambSetStatus(plate,status){
   if(!ambCanEdit())return;
   if(!ambLive){toast('⚠️ الجدول غير مربوط — شغّل ملف SQL أولاً');return}
   const {data:upd,error}=await supabaseClient.from('ambulances').update({status}).eq('plate',plate).select('plate,status');
   if(error){toast('❌ تعذر حفظ الحالة: '+(error.message||error.code||''));loadAmbulances(true);return}
-  if(!upd||!upd.length){toast('❌ لم يُحفظ التغيير: لا توجد صلاحية كتابة (RLS) أو السيارة غير موجودة في الجدول');loadAmbulances(true);return}
+  if(!upd||!upd.length){toast('❌ لم يُحفظ التغيير: لا توجد صلاحية كتابة (RLS) أو السيارة غير موجودة في الجدول');ambDiag();return}
   const r=ambRows.find(x=>x.plate===plate);if(r)r.status=status;renderAmb();toast('✅ تم تحديث حالة '+plate);
 }
 async function ambEditNote(plate){
@@ -7054,7 +7096,7 @@ function renderAmbTable(){
   const q=document.getElementById('ambQ').value.trim().toLowerCase(),s=document.getElementById('ambSec').value,t=document.getElementById('ambSt').value,cls={'جاهزة':'g','خارج الخدمة':'r'};
   const adm=ambCanEdit()&&ambLive;document.getElementById('ambActTh').style.display=adm?'':'none';{const b=document.getElementById('ambConfirmAll');if(b)b.style.display=adm?'':'none'}
   const opts=cur=>['جاهزة','خارج الخدمة'].map(o=>`<option value="${o}"${o===cur?' selected':''}>${o}</option>`).join('');
-  document.getElementById('ambBody').innerHTML=ambRows.filter(r=>(!q||String(r.plate).toLowerCase().includes(q))&&(!s||ambSector(r)===s)&&(!t||r.status===t)).map(r=>`<tr><td>${escapeHtml(r.plate)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.location)}</td><td><span class="amb-tag ${cls[r.status]||''}">${escapeHtml(r.status)}</span>${ambStale(r)?`<br><span class="amb-tag r" title="لم تُحدَّث أو تُؤكَّد حالتها">⏳ منذ ${ambAgeText(r)}</span>`:''}</td><td>${escapeHtml(r.note||'')}</td>${adm?`<td style="white-space:nowrap"><select onchange="ambSetStatus(this.dataset.p,this.value)" data-p="${escapeAttr(r.plate)}">${opts(r.status)}</select> <button class="neutral" title="ملاحظة" data-p="${escapeAttr(r.plate)}" onclick="ambEditNote(this.dataset.p)">📝</button> <button class="neutral" title="تأكيد الحالة" data-p="${escapeAttr(r.plate)}" onclick="ambConfirm(this.dataset.p)">✔️</button> <button class="neutral" title="السجل" data-p="${escapeAttr(r.plate)}" onclick="ambShowHistory(this.dataset.p)">📜</button></td>`:''}</tr>`).join('');
+  document.getElementById('ambBody').innerHTML=ambRows.filter(r=>(!q||String(r.plate).toLowerCase().includes(q))&&(!s||ambSector(r)===s)&&(!t||r.status===t)).map(r=>`<tr><td>${escapeHtml(r.plate)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.location)}</td><td><span class="amb-tag ${cls[r.status]||''}">${escapeHtml(r.status)}</span>${ambStale(r)?`<br><span class="amb-tag r" title="لم تُحدَّث أو تُؤكَّد حالتها">⏳ منذ ${ambAgeText(r)}</span>`:''}</td><td>${escapeHtml(r.note||'')}</td>${adm?`<td style="white-space:nowrap"><select onchange="ambSetStatus(this.dataset.p,this.value)" data-p="${escapeAttr(r.plate)}">${opts(r.status)}</select> <button class="neutral" title="ملاحظة" data-p="${escapeAttr(r.plate)}" onclick="ambEditNote(this.dataset.p)">📝</button> <button class="neutral" title="تأكيد الحالة" data-p="${escapeAttr(r.plate)}" onclick="ambConfirm(this.dataset.p)">✔️</button> <button class="neutral" title="السجل" data-p="${escapeAttr(r.plate)}" onclick="ambShowHistory(this.dataset.p)">📜</button>${ambAdmin()?` <button class="neutral" title="نقل لموقع آخر" data-p="${escapeAttr(r.plate)}" onclick="ambMoveDialog(this.dataset.p)">📍</button>`:''}</td>`:''}</tr>`).join('');
 }
 </script>
 <style>
