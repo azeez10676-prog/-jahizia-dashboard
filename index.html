@@ -1481,6 +1481,7 @@ html,body{background:#06182b!important}
   <div class="capacity-toolbar">
     <button class="secondary" onclick="showDashboardPage()">↩️ العودة للوحة المتابعة</button>
     <button class="neutral" onclick="loadAmbulances(true)">🔄 تحديث البيانات</button>
+    <button class="neutral" id="ambConfirmAll" style="display:none" onclick="ambConfirmAll()">✔️ تأكيد حالة كل السيارات اليوم</button>
   </div>
   <div class="amb-command-layout">
     <div class="amb-box amb-map-panel">
@@ -1495,7 +1496,7 @@ html,body{background:#06182b!important}
   <div class="amb-box amb-register-panel"><div class="amb-panel-head"><div><h4>🚑 سجل سيارات الإسعاف</h4><p>بحث وتصنيف المركبات حسب القطاع والحالة</p></div></div>
     <div class="amb-tools"><input id="ambQ" placeholder="بحث برقم اللوحة" oninput="renderAmbTable()"><select id="ambSec" onchange="renderAmbTable()"><option value="">كل القطاعات</option><option value="north">الشمال</option><option value="center">الوسط</option><option value="south">الجنوب</option><option value="none">غير محدد</option></select><select id="ambSt" onchange="renderAmbTable()"><option value="">كل الحالات</option><option>جاهزة</option><option>متحركة</option><option>خارج الخدمة</option></select></div>
     <details class="amb-location-tools"><summary>⚙️ إدارة مواقع تمركز السيارات</summary><div id="ambLocs" class="amb-scroll" style="max-height:260px"></div></details>
-    <div class="amb-scroll"><table class="amb-tbl"><thead><tr><th>اللوحة</th><th>النوع</th><th>الموقع</th><th>الحالة</th><th>ملاحظة</th></tr></thead><tbody id="ambBody"></tbody></table></div>
+    <div class="amb-scroll"><table class="amb-tbl"><thead><tr><th>اللوحة</th><th>النوع</th><th>الموقع</th><th>الحالة</th><th>ملاحظة</th><th id="ambActTh" style="display:none">إجراء</th></tr></thead><tbody id="ambBody"></tbody></table></div>
   </div>
 </div>
 
@@ -2483,6 +2484,7 @@ async function logout(){
   stopIncidentRealtime();
   stopCapacityRealtime();
   stopWeatherRealtime();
+  ambRealtimeStop();
 
   await supabaseClient.auth.signOut();
 
@@ -6929,39 +6931,100 @@ const AMB_SECT={north:'الشمال',center:'الوسط',south:'الجنوب',no
 const AMB_CMAP={'مركز 1':'مستشفى أحد المسارحة العام','مركز 2':'مستشفى الملك فهد المركزي','مركز 3':'مستشفى العيدابي العام','مركز 4':'مستشفى بيش العام','مركز 5':'مستشفى الأمير محمد بن ناصر','مركز 6':'مستشفى صامطة العام','مركز 7':'مستشفى بني مالك العام','مركز 8':'مستشفى الريث العام','مركز 9':'مستشفى الدرب العام','مركز 10':'مستشفى العارضة العام'};
 const AMB_HOSP=[{"name":"مستشفى الملك فهد المركزي","lat":16.8892,"lng":42.5706},{"name":"مستشفى جازان العام","lat":16.9014,"lng":42.555},{"name":"مستشفى الأمير محمد بن ناصر","lat":16.878,"lng":42.583},{"name":"مستشفى جازان التخصصي","lat":16.923,"lng":42.59},{"name":"مستشفى إرادة والصحة النفسية","lat":16.912,"lng":42.605},{"name":"مستشفى صبيا العام","lat":17.149,"lng":42.626},{"name":"مستشفى أبوعريش العام","lat":16.969,"lng":42.833},{"name":"مستشفى صامطة العام","lat":16.596,"lng":42.944},{"name":"مستشفى بيش العام","lat":17.383,"lng":42.537},{"name":"مستشفى الحرث العام","lat":16.734,"lng":43.07},{"name":"مستشفى الدرب العام","lat":17.723,"lng":42.252},{"name":"مستشفى الريث العام","lat":17.597,"lng":42.815},{"name":"مستشفى الطوال العام","lat":16.498,"lng":42.972},{"name":"مستشفى العارضة العام","lat":17.049,"lng":43.067},{"name":"مستشفى الموسم العام","lat":16.469,"lng":42.79},{"name":"مستشفى أحد المسارحة العام","lat":16.71,"lng":42.955},{"name":"مستشفى بني مالك العام","lat":17.07,"lng":43.2},{"name":"مستشفى العيدابي العام","lat":17.242,"lng":42.94},{"name":"مستشفى ضمد العام","lat":17.108,"lng":42.778},{"name":"مستشفى فرسان العام","lat":16.702,"lng":42.118},{"name":"مستشفى فيفا العام","lat":17.27,"lng":43.1}];
 const AMB_REAL=[{"plate":"ح ص ل 4691","type":"BLS","location":"مركز 9","status":"خارج الخدمة","note":"اعطال ميكانيكيه","lat":null,"lng":null},{"plate":"ب ك و 4849","type":"ACLS","location":"مركز 7","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ح ص ل 4684","type":"ACLS","location":"مستشفى صبيا العام","status":"خارج الخدمة","note":"اعطال ميكانيكيه","lat":17.15,"lng":42.63},{"plate":"ب ح ه 2982","type":"ACLS","location":"مستشفى أبوعريش العام","status":"جاهزة","note":"","lat":16.97,"lng":42.83},{"plate":"ب ح ر 7382","type":"ACLS","location":"مركز 6","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ب ح ر 7383","type":"ACLS","location":"مركز 3","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ب ح ر 7385","type":"BLS","location":"مركز 5","status":"خارج الخدمة","note":"اعطال ميكانيكيه","lat":null,"lng":null},{"plate":"ح ص ل 4909","type":"ACLS","location":"مركز 4","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ح ص ل 4696","type":"BLS","location":"مركز 10","status":"خارج الخدمة","note":"اعطال ميكانيكيه","lat":null,"lng":null},{"plate":"ح ص ل 4914","type":"BLS","location":"مركز 9","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ح ص ل 4697","type":"BLS","location":"مستشفى ضمد العام","status":"جاهزة","note":"","lat":16.95,"lng":42.78},{"plate":"ح ص ل 4915","type":"BLS","location":"مركز 10","status":"خارج الخدمة","note":"اعطال ميكانيكيه","lat":null,"lng":null},{"plate":"ح ص ل 4912","type":"ACLS","location":"مركز 4","status":"جاهزة","note":"في المطبعة","lat":null,"lng":null},{"plate":"ح د ب 1357","type":"ACLS","location":"مركز 2","status":"خارج الخدمة","note":"اعطال ميكانيكيه","lat":null,"lng":null},{"plate":"ب د س 4900","type":"BLS","location":"مركز 5","status":"خارج الخدمة","note":"اعطال ميكانيكيه","lat":null,"lng":null},{"plate":"ح ص ل 4692","type":"BLS","location":"مركز 4","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ب د س 4899","type":"ACLS","location":"مركز 2","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ح ص ل 4685","type":"BLS","location":"مركز 6","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ح ص ل 4910","type":"ACLS","location":"مركز 9","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ح ص ل 4687","type":"BLS","location":"مركز 10","status":"خارج الخدمة","note":"اعطال ميكانيكيه & في المطبعة","lat":null,"lng":null},{"plate":"ا ى ك 5652","type":"BLS","location":"مستشفى الطوال العام","status":"جاهزة","note":"","lat":16.4,"lng":42.95},{"plate":"ح ص ل 4698","type":"BLS","location":"مستشفى ضمد العام","status":"جاهزة","note":"","lat":16.95,"lng":42.78},{"plate":"ب ى ع 4768","type":"BLS","location":"مركز 1","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ح ا ح 6185","type":"BLS","location":"مركز 8","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ح ص ل 4688","type":"ACLS","location":"مركز 8","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ا ى ك 5654","type":"BLS","location":"مستشفى الموسم العام","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ب ط ك 7901","type":"ACLS","location":"مركز 5","status":"خارج الخدمة","note":"اعطال ميكانيكيه","lat":null,"lng":null},{"plate":"ب ط ك 7903","type":"ACLS","location":"مركز 2","status":"خارج الخدمة","note":"اعطال ميكانيكيه","lat":null,"lng":null},{"plate":"ب ط ك 7904","type":"ACLS","location":"مركز 2","status":"خارج الخدمة","note":"اعطال ميكانيكيه","lat":null,"lng":null},{"plate":"ح ل ن 6891","type":"BLS","location":"مركز 2","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ب ط ك 8593","type":"BLS","location":"مركز 2","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ب ط ك 8592","type":"ACLS","location":"مركز 2","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ح ص ل 4686","type":"BLS","location":"مركز 9","status":"خارج الخدمة","note":"في المطبعة","lat":null,"lng":null},{"plate":"ح ص ل 4913","type":"BLS","location":"مركز 5","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ح ل ن 6892","type":"BLS","location":"مركز 2","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ب ق م 9109","type":"ACLS","location":"مركز 2","status":"خارج الخدمة","note":"اعطال ميكانيكيه","lat":null,"lng":null},{"plate":"ب ح ر 7388","type":"ACLS","location":"مستشفى الملك فهد المركزي","status":"جاهزة","note":"","lat":16.89,"lng":42.55},{"plate":"ب ك و 4164","type":"ACLS","location":"مستشفى الملك فهد المركزي","status":"جاهزة","note":"","lat":16.89,"lng":42.55},{"plate":"ح ص ل 4715","type":"ACLS","location":"مستشفى الملك فهد المركزي","status":"جاهزة","note":"","lat":16.89,"lng":42.55},{"plate":"ب د س 4897","type":"BLS","location":"مستشفى جازان العام","status":"خارج الخدمة","note":"اعطال ميكانيكيه","lat":16.89,"lng":42.55},{"plate":"ح ص ل 4712","type":"BLS","location":"مستشفى جازان العام","status":"جاهزة","note":"","lat":16.89,"lng":42.55},{"plate":"ب ى ع 4756","type":"BLS","location":"مستشفى جازان العام","status":"جاهزة","note":"","lat":16.89,"lng":42.55},{"plate":"ب ط ك 7905","type":"BLS","location":"مستشفى جازان التخصصي","status":"جاهزة","note":"","lat":16.89,"lng":42.55},{"plate":"ب ى ع 4776","type":"ACLS","location":"مركز 10","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ح ص ل 4917","type":"BLS","location":"مستشفى صبيا العام","status":"خارج الخدمة","note":"اعطال ميكانيكيه","lat":17.15,"lng":42.63},{"plate":"ح ص ل 4711","type":"BLS","location":"مستشفى الطوال العام","status":"خارج الخدمة","note":"اعطال ميكانيكيه","lat":16.4,"lng":42.95},{"plate":"ب ك و 5614","type":"BLS","location":"مستشفى الطوال العام","status":"خارج الخدمة","note":"اعطال ميكانيكيه","lat":16.4,"lng":42.95},{"plate":"ب ح ر 7393","type":"BLS","location":"مستشفى الموسم العام","status":"خارج الخدمة","note":"اعطال ميكانيكيه","lat":null,"lng":null},{"plate":"ح ص ل 4694","type":"BLS","location":"مستشفى الموسم العام","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ح ا ح 6183","type":"BLS","location":"مستشفى فرسان العام","status":"جاهزة","note":"","lat":16.7,"lng":42.12},{"plate":"ب ح ر 7386","type":"ACLS","location":"مستشفى فرسان العام","status":"جاهزة","note":"","lat":16.7,"lng":42.12},{"plate":"ب ح ر 7387","type":"ACLS","location":"مستشفى أحد المسارحة العام","status":"جاهزة","note":"","lat":16.72,"lng":42.95},{"plate":"ب ل ص 3786","type":"BLS","location":"مستشفى أحد المسارحة العام","status":"جاهزة","note":"","lat":16.72,"lng":42.95},{"plate":"ب ح و 7760","type":"ACLS","location":"مستشفى الحرث العام","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ب ص ن 3233","type":"BLS","location":"مركز الرعاية الأولية الدرن","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ب ص ع 7951","type":"ACLS","location":"مستشفى إرادة والصحة النفسية","status":"جاهزة","note":"","lat":16.89,"lng":42.55},{"plate":"ح ص ل 4896","type":"ACLS","location":"مستشفى إرادة والصحة النفسية","status":"جاهزة","note":"","lat":16.89,"lng":42.55},{"plate":"ب ط ك 7902","type":"BLS","location":"مستشفى جازان التخصصي","status":"جاهزة","note":"","lat":16.89,"lng":42.55},{"plate":"ب د س 4901","type":"ACLS","location":"مركز الرعاية الأولية بالصهاليل","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ا ى ك 5651","type":"BLS","location":"مركز الرعاية الأولية بالودفة","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ا م س 2114","type":"BLS","location":"مركز الرعاية الأولية بالمضايا","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ب ل ص 3747","type":"BLS","location":"مركز الرعاية الأولية الشاطئ","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ح ص ل 4894","type":"ACLS","location":"—","status":"جاهزة","note":"فرع الوزارة","lat":null,"lng":null},{"plate":"ح ص ل 4911","type":"BLS","location":"مركز 2","status":"خارج الخدمة","note":"اعطال ميكانيكيه","lat":null,"lng":null},{"plate":"ا ى ك 5653","type":"BLS","location":"مركز الرعاية الأولية بجبال الحشر","status":"جاهزة","note":"","lat":null,"lng":null},{"plate":"ح ص ل 4713","type":"BLS","location":"عيادة المطار","status":"جاهزة","note":"","lat":16.9,"lng":42.59},{"plate":"ح ا ح 6189","type":"BLS","location":"مستشفى صبيا العام","status":"جاهزة","note":"","lat":17.15,"lng":42.63},{"plate":"ب ك د 4395","type":"BLS","location":"مركز 2","status":"جاهزة","note":"","lat":null,"lng":null}];
-let ambRows=[],ambInc=null,ambMap=null,ambLayer=null,ambLyH=null,ambLyC=null,ambLyA=null,ambPlace=null,ambPos={};
+let ambLive=false,ambRt=null,ambRtTimer=null,ambRows=[],ambInc=null,ambMap=null,ambLayer=null,ambLyH=null,ambLyC=null,ambLyA=null,ambPlace=null,ambPos={};
 function ambAdmin(){return typeof profile!=='undefined'&&profile&&profile.role==='admin'}
+function ambCanEdit(){return typeof profile!=='undefined'&&profile&&(profile.role==='admin'||profile.role==='transport')}
 function ambSector(r){return r.sector||(r.lat==null?'none':r.lat>17.05?'north':r.lat>16.8?'center':'south')}
 async function loadAmbulances(force){
   if(!ambRows.length||force){
-    let src='(من سجل 2026-12-01)';ambRows=[];
-    try{const {data,error}=await supabaseClient.from('ambulances').select('*');if(!error&&data&&data.length){ambRows=data.map(r=>({...r,_own:r.lat!=null}));src=''}}catch(e){}
+    let src='⚠️ بيانات مضمّنة (سجل 2026-12-01) وليست مباشرة — شغّل ملف SQL لربط الجدول';ambRows=[];ambLive=false;
+    try{const {data,error}=await supabaseClient.from('ambulances').select('*').order('plate');if(!error&&data&&data.length){ambRows=data.map(r=>({...r,_own:r.lat!=null}));ambLive=true;src=''}}catch(e){}
     if(!ambRows.length)ambRows=AMB_REAL.map(r=>({...r}));
+    ambRealtimeStart();
     ambPos={};AMB_HOSP.forEach(h=>ambPos[h.name]=[h.lat,h.lng]);Object.keys(AMB_CMAP).forEach(k=>{const q=ambPos[AMB_CMAP[k]];if(q)ambPos[k]=[q[0]+0.006,q[1]+0.007]});
-    try{Object.assign(ambPos,JSON.parse(localStorage.getItem('amb_loc_pos')||'{}'))}catch(e){}
-    try{const {data,error}=await supabaseClient.from('ambulance_locations').select('location,lat,lng');if(!error&&data)data.forEach(x=>ambPos[x.location]=[x.lat,x.lng])}catch(e){}
-    document.getElementById('ambSrc').textContent=src;
+    const dbLoc={};try{const {data,error}=await supabaseClient.from('ambulance_locations').select('location,lat,lng');if(!error&&data)data.forEach(x=>{dbLoc[x.location]=1;ambPos[x.location]=[x.lat,x.lng]})}catch(e){}
+    await ambMigrateLocal(dbLoc);
+    {const e=document.getElementById('ambSrc');e.textContent=src;e.style.color=src?'#dc2626':'';}
   }
   ambApply();renderAmb();
 }
+function ambRealtimeStart(){
+  if(ambRt||!ambLive)return;
+  ambRt=supabaseClient.channel('jahizia-ambulances-realtime')
+    .on('postgres_changes',{event:'*',schema:'public',table:'ambulances'},()=>{clearTimeout(ambRtTimer);ambRtTimer=setTimeout(()=>loadAmbulances(true),400)})
+    .on('postgres_changes',{event:'*',schema:'public',table:'ambulance_locations'},()=>{clearTimeout(ambRtTimer);ambRtTimer=setTimeout(()=>loadAmbulances(true),400)})
+    .subscribe();
+}
+function ambRealtimeStop(){if(ambRt){try{supabaseClient.removeChannel(ambRt)}catch(e){}ambRt=null}clearTimeout(ambRtTimer)}
+function ambAgeText(r){const h=(Date.now()-new Date(r.updated_at).getTime())/36e5;return h>=48?Math.floor(h/24)+' يوم':Math.floor(h)+' ساعة'}
+function ambStale(r){return ambLive&&!!r.updated_at&&(Date.now()-new Date(r.updated_at).getTime())>864e5}
+async function ambConfirm(plate){
+  if(!ambCanEdit()||!ambLive)return;
+  const r=ambRows.find(x=>x.plate===plate);if(!r)return;
+  const {error}=await supabaseClient.from('ambulances').update({note:r.note||''}).eq('plate',plate);
+  if(error){toast('❌ تعذر التأكيد');return}
+  r.updated_at=new Date().toISOString();renderAmb();toast('✅ تم تأكيد حالة '+plate);
+}
+async function ambConfirmAll(){
+  if(!ambCanEdit()||!ambLive)return;
+  if(!confirm('تأكيد أن حالة جميع السيارات المعروضة صحيحة اليوم؟'))return;
+  const {error}=await supabaseClient.from('ambulances').update({updated_at:new Date().toISOString()}).neq('plate','');
+  if(error){toast('❌ تعذر التأكيد: '+(error.message||''));return}
+  toast('✅ تم تأكيد حالة كل السيارات');loadAmbulances(true);
+}
+async function ambShowHistory(plate){
+  if(!ambCanEdit()||!ambLive)return;
+  const {data,error}=await supabaseClient.from('ambulance_status_log').select('*').eq('plate',plate).order('changed_at',{ascending:false}).limit(25);
+  const ov=document.createElement('div');ov.className='jz-ov';
+  const rows=error?'<div class="jz-note">تعذر تحميل السجل (شغّل ملف SQL v37)</div>':(data&&data.length?data.map(x=>`<div class="jz-row" style="flex-direction:column;align-items:flex-start;gap:2px"><b>${escapeHtml(x.old_status||'—')} ← ${escapeHtml(x.new_status||'—')}</b><small>${fmtDate(x.changed_at)}${x.new_note?' • '+escapeHtml(x.new_note):''}</small></div>`).join(''):'<div class="jz-note">لا توجد تغييرات مسجّلة بعد</div>');
+  ov.innerHTML=`<div class="jz-md"><div class="jz-head"><b>📜 سجل ${escapeHtml(plate)}</b><button class="neutral" id="ambHistClose">إغلاق</button></div>${rows}</div>`;
+  ov.addEventListener('click',e=>{if(e.target===ov||e.target.id==='ambHistClose')ov.remove()});
+  document.body.appendChild(ov);
+}
+async function ambSetStatus(plate,status){
+  if(!ambCanEdit())return;
+  if(!ambLive){toast('⚠️ الجدول غير مربوط — شغّل ملف SQL أولاً');return}
+  const {error}=await supabaseClient.from('ambulances').update({status}).eq('plate',plate);
+  if(error){toast('❌ تعذر حفظ الحالة: '+(error.message||''));loadAmbulances(true);return}
+  const r=ambRows.find(x=>x.plate===plate);if(r)r.status=status;renderAmb();toast('✅ تم تحديث حالة '+plate);
+}
+async function ambEditNote(plate){
+  if(!ambCanEdit()||!ambLive)return;
+  const r=ambRows.find(x=>x.plate===plate);if(!r)return;
+  const v=prompt('ملاحظة السيارة '+plate,r.note||'');if(v===null)return;
+  const {error}=await supabaseClient.from('ambulances').update({note:v.trim()}).eq('plate',plate);
+  if(error){toast('❌ تعذر حفظ الملاحظة');return}
+  r.note=v.trim();renderAmbTable();
+}
 function ambApply(){const n={};ambRows.forEach(r=>{if(r._own)return;const p=ambPos[r.location];if(!p){r.lat=null;r.lng=null;return}const key=p[0]+','+p[1],i=n[key]=(n[key]||0)+1,d=0.006*Math.ceil(i/6);r.lat=p[0]+d*Math.sin(i*2.4);r.lng=p[1]+d*Math.cos(i*2.4)})}
+async function ambMigrateLocal(dbLoc){
+  // ترحيل لمرة واحدة: مواقع حُفظت سابقاً على هذا الجهاز فقط تُرفع لقاعدة البيانات
+  let o;try{o=JSON.parse(localStorage.getItem('amb_loc_pos')||'null')}catch(e){o=null}
+  if(!o)return;
+  if(!ambAdmin())return;
+  const rows=Object.keys(o).filter(k=>!dbLoc[k]&&Array.isArray(o[k])).map(k=>({location:k,lat:o[k][0],lng:o[k][1]}));
+  try{
+    if(rows.length){const {error}=await supabaseClient.from('ambulance_locations').upsert(rows);if(error)throw error;rows.forEach(r=>ambPos[r.location]=[r.lat,r.lng]);toast('✅ رُحّلت '+rows.length+' مواقع من هذا الجهاز إلى قاعدة البيانات')}
+    localStorage.removeItem('amb_loc_pos');
+  }catch(e){console.log(e)}
+}
 async function ambSavePos(name,lat,lng){
-  ambPos[name]=[lat,lng];
-  try{const o=JSON.parse(localStorage.getItem('amb_loc_pos')||'{}');o[name]=[lat,lng];localStorage.setItem('amb_loc_pos',JSON.stringify(o))}catch(e){}
-  try{await supabaseClient.from('ambulance_locations').upsert({location:name,lat,lng})}catch(e){}
+  const prev=ambPos[name];ambPos[name]=[lat,lng];
+  try{const {error}=await supabaseClient.from('ambulance_locations').upsert({location:name,lat,lng});if(error)throw error;toast('✅ حُفظ موقع '+name+' لجميع الأجهزة')}
+  catch(e){if(prev)ambPos[name]=prev;else delete ambPos[name];toast('❌ لم يُحفظ الموقع — تحقق من الصلاحية أو الاتصال')}
   ambApply();renderAmb();
 }
 function ambStartPlace(i){ambPlace=ambLocs()[i].name;renderAmbLocs();window.scrollTo({top:document.getElementById('ambLeaf').offsetTop-80,behavior:'smooth'})}
 function ambLocs(){const o={};ambRows.forEach(r=>{(o[r.location]=o[r.location]||{name:r.location,n:0}).n++});return Object.values(o).map(x=>({...x,placed:!!ambPos[x.name]})).sort((a,b)=>a.placed-b.placed||b.n-a.n)}
 function renderAmb(){
   const c=s=>ambRows.filter(r=>r.status===s).length;
-  document.getElementById('ambKpis').innerHTML=[['الإجمالي',ambRows.length],['جاهزة',c('جاهزة')],['متحركة',c('متحركة')],['خارج الخدمة',c('خارج الخدمة')]].map(x=>`<div class="amb-kpi"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+  document.getElementById('ambKpis').innerHTML=[['الإجمالي',ambRows.length],['جاهزة',c('جاهزة')],['متحركة',c('متحركة')],['خارج الخدمة',c('خارج الخدمة')]].map(x=>`<div class="amb-kpi"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('')+(ambLive?(()=>{const n=ambRows.filter(ambStale).length;return `<div class="amb-kpi" style="grid-column:1/-1;${n?'border:1px solid #dc2626':''}"><b>${n}</b><span>${n?'⏳ سيارات لم تُحدَّث حالتها منذ أكثر من 24 ساعة':'✅ كل الحالات محدّثة خلال 24 ساعة'}</span></div>`})():'');
   document.getElementById('ambSectors').innerHTML=Object.keys(AMB_SECT).map(k=>{const a=ambRows.filter(r=>ambSector(r)===k),n=s=>a.filter(r=>r.status===s).length;return`<div class="amb-sector"><h4>قطاع ${AMB_SECT[k]} (${a.length})</h4><div class="r"><span>جاهزة</span><b>${n('جاهزة')}</b></div><div class="r"><span>متحركة</span><b>${n('متحركة')}</b></div><div class="r"><span>خارج الخدمة</span><b>${n('خارج الخدمة')}</b></div></div>`}).join('');
   renderAmbMap();renderAmbLocs();renderAmbTable();
 }
 function renderAmbLocs(){
-  const L2=ambLocs();document.getElementById('ambPlaceMsg').innerHTML=ambPlace?`<div class="amb-tag o" style="display:block;padding:8px;margin:6px 0">اضغط على الخريطة لتحديد موقع: ${ambPlace}</div>`:'';
-  document.getElementById('ambLocs').innerHTML=L2.map((x,i)=>`<div class="r" style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px"><span>${x.placed?'✅':'⚠️'} ${x.name} (${x.n})</span>${ambAdmin()?`<button class="neutral" onclick="ambStartPlace(${i})">${x.placed?'تعديل':'📍 تحديد'}</button>`:''}</div>`).join('');
+  const L2=ambLocs();document.getElementById('ambPlaceMsg').innerHTML=ambPlace?`<div class="amb-tag o" style="display:block;padding:8px;margin:6px 0">اضغط على الخريطة لتحديد موقع: ${escapeHtml(ambPlace)}</div>`:'';
+  document.getElementById('ambLocs').innerHTML=L2.map((x,i)=>`<div class="r" style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px"><span>${x.placed?'✅':'⚠️'} ${escapeHtml(x.name)} (${x.n})</span>${ambAdmin()?`<button class="neutral" onclick="ambStartPlace(${i})">${x.placed?'تعديل':'📍 تحديد'}</button>`:''}</div>`).join('');
 }
 function ambInit(){
   if(ambMap||typeof L==='undefined')return;
@@ -6984,11 +7047,13 @@ function renderAmbNear(){
   const el=document.getElementById('ambNear');
   if(!ambInc){el.innerHTML='<span style="color:var(--muted);font-size:13px">اضغط على الخريطة لتحديد موقع البلاغ وعرض أقرب سيارات الإسعاف الجاهزة.</span>';return}
   const nh=AMB_HOSP.map(h=>({h,d:ambKm(ambInc,{lat:h.lat,lng:h.lng})})).sort((a,b)=>a.d-b.d)[0];
-  el.innerHTML='<div style="margin-bottom:6px">🏥 أقرب مستشفى: <b>'+nh.h.name+'</b> ('+nh.d.toFixed(1)+' كم)</div><b>أقرب 5 سيارات جاهزة:</b><table class="amb-tbl">'+ambNearest().map((x,i)=>`<tr><td>${i+1}</td><td>${x.r.plate}</td><td>${x.r.type}</td><td>${x.r.location}</td><td>${x.d.toFixed(1)} كم</td></tr>`).join('')+'</table>';
+  el.innerHTML='<div style="margin-bottom:6px">🏥 أقرب مستشفى: <b>'+nh.h.name+'</b> ('+nh.d.toFixed(1)+' كم)</div><b>أقرب 5 سيارات جاهزة:</b><table class="amb-tbl">'+ambNearest().map((x,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(x.r.plate)}</td><td>${escapeHtml(x.r.type)}</td><td>${escapeHtml(x.r.location)}</td><td>${x.d.toFixed(1)} كم</td></tr>`).join('')+'</table>';
 }
 function renderAmbTable(){
   const q=document.getElementById('ambQ').value.trim().toLowerCase(),s=document.getElementById('ambSec').value,t=document.getElementById('ambSt').value,cls={'جاهزة':'g','متحركة':'o','خارج الخدمة':'r'};
-  document.getElementById('ambBody').innerHTML=ambRows.filter(r=>(!q||String(r.plate).toLowerCase().includes(q))&&(!s||ambSector(r)===s)&&(!t||r.status===t)).map(r=>`<tr><td>${r.plate}</td><td>${r.type}</td><td>${r.location}</td><td><span class="amb-tag ${cls[r.status]||''}">${r.status}</span></td><td>${r.note||''}</td></tr>`).join('');
+  const adm=ambCanEdit()&&ambLive;document.getElementById('ambActTh').style.display=adm?'':'none';{const b=document.getElementById('ambConfirmAll');if(b)b.style.display=adm?'':'none'}
+  const opts=cur=>['جاهزة','متحركة','خارج الخدمة'].map(o=>`<option value="${o}"${o===cur?' selected':''}>${o}</option>`).join('');
+  document.getElementById('ambBody').innerHTML=ambRows.filter(r=>(!q||String(r.plate).toLowerCase().includes(q))&&(!s||ambSector(r)===s)&&(!t||r.status===t)).map(r=>`<tr><td>${escapeHtml(r.plate)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.location)}</td><td><span class="amb-tag ${cls[r.status]||''}">${escapeHtml(r.status)}</span>${ambStale(r)?`<br><span class="amb-tag r" title="لم تُحدَّث أو تُؤكَّد حالتها">⏳ منذ ${ambAgeText(r)}</span>`:''}</td><td>${escapeHtml(r.note||'')}</td>${adm?`<td style="white-space:nowrap"><select onchange="ambSetStatus(this.dataset.p,this.value)" data-p="${escapeAttr(r.plate)}">${opts(r.status)}</select> <button class="neutral" title="ملاحظة" data-p="${escapeAttr(r.plate)}" onclick="ambEditNote(this.dataset.p)">📝</button> <button class="neutral" title="تأكيد الحالة" data-p="${escapeAttr(r.plate)}" onclick="ambConfirm(this.dataset.p)">✔️</button> <button class="neutral" title="السجل" data-p="${escapeAttr(r.plate)}" onclick="ambShowHistory(this.dataset.p)">📜</button></td>`:''}</tr>`).join('');
 }
 </script>
 <style>
@@ -7054,12 +7119,12 @@ function jzIcon(e,color,size,badge,num){
 }
 function jzFillAmb(lyH,lyC,lyA){
   const col={'جاهزة':'#16834b','متحركة':'#d97706','خارج الخدمة':'#dc2626'};
-  const list=a=>a.length?'<br>'+a.map(r=>r.plate+' '+(r.status==='جاهزة'?'✅':'⛔')+(r.location!==a._h?' ('+r.location+')':'')).join('<br>'):'';
+  const list=a=>a.length?'<br>'+a.map(r=>escapeHtml(r.plate)+' '+(r.status==='جاهزة'?'✅':r.status==='متحركة'?'🟠':'⛔')+(r.location!==a._h?' ('+escapeHtml(r.location)+')':'')).join('<br>'):'';
   if(lyH){lyH.clearLayers();AMB_HOSP.forEach(h=>{const a=ambRows.filter(r=>(AMB_CMAP[r.location]||r.location)===h.name),g=a.filter(r=>r.status==='جاهزة').length;a._h=h.name;
     L.marker([h.lat,h.lng],{icon:jzIcon('🏥','#2563eb',34),bubblingMouseEvents:false}).bindTooltip(h.name).bindPopup(`<b>${h.name}</b><br>سيارات الإسعاف: ${a.length} (جاهزة ${g}، خارج الخدمة ${a.length-g})`+list(a)).addTo(lyH)})}
   if(lyC){lyC.clearLayers();Object.keys(AMB_CMAP).forEach(k=>{const p=ambPos[k];if(!p)return;const a=ambRows.filter(r=>r.location===k),g=a.filter(r=>r.status==='جاهزة').length;a._h=k;
     L.marker(p,{icon:jzIcon('📍','#7c3aed',30),bubblingMouseEvents:false}).bindTooltip(k).bindPopup(`<b>${k}</b><br>عند ${AMB_CMAP[k]}<br>سيارات: ${a.length} (جاهزة ${g})`+list(a)).addTo(lyC)})}
-  if(lyA){lyA.clearLayers();ambRows.filter(r=>r.lat!=null).forEach(r=>L.marker([r.lat,r.lng],{icon:jzIcon('🚑',col[r.status]||'#888',26),bubblingMouseEvents:false}).bindTooltip(r.plate).bindPopup(ambVehiclePopup(r)).addTo(lyA))}
+  if(lyA){lyA.clearLayers();ambRows.filter(r=>r.lat!=null).forEach(r=>L.marker([r.lat,r.lng],{icon:jzIcon('🚑',col[r.status]||'#888',26),bubblingMouseEvents:false}).bindTooltip(escapeHtml(r.plate)).bindPopup(ambVehiclePopup(r)).addTo(lyA))}
 }
 function jzOpenLink(){
   const fs=typeof allFacilities!=='undefined'?allFacilities:[];
