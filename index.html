@@ -1364,14 +1364,20 @@ body>header,#app>header{display:none!important}
     <button class="secondary" onclick="showDashboardPage()">↩️ العودة للوحة المتابعة</button>
     <button class="neutral" onclick="loadAmbulances(true)">🔄 تحديث البيانات</button>
   </div>
-  <div class="amb-kpis" id="ambKpis"></div>
-  <div class="amb-sectors" id="ambSectors"></div>
-  <div class="amb-grid">
-    <div class="amb-box"><h4>الخريطة التفاعلية (اضغط لتحديد موقع البلاغ)</h4><div id="ambPlaceMsg"></div><div id="ambLeaf" class="amb-leaf"></div><div id="ambNear" style="margin-top:8px"></div></div>
-    <div class="amb-box"><h4>سجل سيارات الإسعاف</h4>
-      <div class="amb-tools"><input id="ambQ" placeholder="بحث برقم اللوحة" oninput="renderAmbTable()"><select id="ambSec" onchange="renderAmbTable()"><option value="">كل القطاعات</option><option value="north">الشمال</option><option value="center">الوسط</option><option value="south">الجنوب</option><option value="none">غير محدد</option></select><select id="ambSt" onchange="renderAmbTable()"><option value="">كل الحالات</option><option>جاهزة</option><option>متحركة</option><option>خارج الخدمة</option></select></div>
-      <details style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:700">مواقع السيارات على الخريطة</summary><div id="ambLocs" class="amb-scroll" style="max-height:260px"></div></details><div class="amb-scroll"><table class="amb-tbl"><thead><tr><th>اللوحة</th><th>النوع</th><th>الموقع</th><th>الحالة</th><th>ملاحظة</th></tr></thead><tbody id="ambBody"></tbody></table></div>
+  <div class="amb-command-layout">
+    <div class="amb-box amb-map-panel">
+      <div class="amb-panel-head"><div><h4>🗺️ خريطة انتشار سيارات الإسعاف</h4><p>اضغط على الخريطة لتحديد موقع بلاغ وعرض أقرب السيارات الجاهزة</p></div><span class="amb-map-live">عرض المواقع المسجلة</span></div>
+      <div class="amb-map-legend"><span><i class="amb-dot g"></i> جاهزة</span><span><i class="amb-dot o"></i> متحركة</span><span><i class="amb-dot r"></i> خارج الخدمة</span><span>🏥 المنشآت</span><span>📍 المراكز</span></div>
+      <div id="ambPlaceMsg"></div><div id="ambLeaf" class="amb-leaf"></div>
+      <div id="ambNear" class="amb-near-panel"></div>
+      <div class="amb-map-foot">تنبيه: العلامات تمثل مواقع التمركز أو المواقع المحددة يدوياً، ولا تعني تتبعاً لحظياً للمركبات.</div>
     </div>
+    <div class="amb-box amb-summary-panel"><h4>📊 ملخص الأسطول</h4><div id="ambKpis" class="amb-kpis"></div><div class="amb-summary-divider"></div><h4>التوزيع حسب القطاع</h4><div id="ambSectors" class="amb-sectors"></div></div>
+  </div>
+  <div class="amb-box amb-register-panel"><div class="amb-panel-head"><div><h4>🚑 سجل سيارات الإسعاف</h4><p>بحث وتصنيف المركبات حسب القطاع والحالة</p></div></div>
+    <div class="amb-tools"><input id="ambQ" placeholder="بحث برقم اللوحة" oninput="renderAmbTable()"><select id="ambSec" onchange="renderAmbTable()"><option value="">كل القطاعات</option><option value="north">الشمال</option><option value="center">الوسط</option><option value="south">الجنوب</option><option value="none">غير محدد</option></select><select id="ambSt" onchange="renderAmbTable()"><option value="">كل الحالات</option><option>جاهزة</option><option>متحركة</option><option>خارج الخدمة</option></select></div>
+    <details class="amb-location-tools"><summary>⚙️ إدارة مواقع تمركز السيارات</summary><div id="ambLocs" class="amb-scroll" style="max-height:260px"></div></details>
+    <div class="amb-scroll"><table class="amb-tbl"><thead><tr><th>اللوحة</th><th>النوع</th><th>الموقع</th><th>الحالة</th><th>ملاحظة</th></tr></thead><tbody id="ambBody"></tbody></table></div>
   </div>
 </div>
 
@@ -6698,8 +6704,27 @@ body{background:linear-gradient(180deg,#f4fbff 0%,#ffffff 48%,#f7fbfd 100%)!impo
 .amb-tools input,.amb-tools select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
 .amb-tbl{width:100%;border-collapse:collapse;font-size:13px}.amb-tbl th,.amb-tbl td{padding:7px;border-bottom:1px solid var(--line);text-align:right}
 .amb-tag{padding:2px 8px;border-radius:99px;font-size:12px;color:#fff}.amb-tag.g{background:var(--green)}.amb-tag.o{background:var(--orange)}.amb-tag.r{background:var(--red)}
-.amb-h{background:#fff;border:2px solid #2563eb;border-radius:8px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 1px 4px #0004}.amb-leaf{height:430px;border-radius:10px;z-index:0}.amb-scroll{max-height:380px;overflow:auto}
-@media(max-width:900px){.amb-kpis{grid-template-columns:repeat(2,1fr)}.amb-sectors,.amb-grid{grid-template-columns:1fr}}
+.amb-h{background:#fff;border:2px solid #2563eb;border-radius:8px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 1px 4px #0004}.amb-leaf{height:500px;border-radius:14px;z-index:0}.amb-scroll{max-height:380px;overflow:auto}
+/* Ambulance operations map — focused command layout */
+.amb-command-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,.8fr);gap:14px;margin:14px 0}
+.amb-map-panel,.amb-summary-panel,.amb-register-panel{border-radius:18px;padding:16px;box-shadow:0 8px 26px rgba(10,35,60,.055)}
+.amb-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.amb-panel-head h4{font-size:15px;margin:0}.amb-panel-head p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.amb-map-live{font-size:10px;font-weight:800;color:#176b48;background:#e9f8ef;border:1px solid #c9ecd6;border-radius:99px;padding:7px 10px;white-space:nowrap}
+.amb-map-legend{display:flex;gap:13px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--muted);margin:0 0 10px}
+.amb-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:4px}.amb-dot.g{background:#16834b}.amb-dot.o{background:#d97706}.amb-dot.r{background:#dc2626}
+.amb-summary-panel h4{font-size:14px;margin:2px 0 12px}.amb-summary-panel .amb-kpis{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 16px;gap:8px}
+.amb-summary-panel .amb-kpi{padding:14px 8px;border-radius:13px}.amb-summary-panel .amb-kpi b{font-size:25px}.amb-summary-panel .amb-sectors{grid-template-columns:1fr;gap:8px;margin:0}
+.amb-summary-panel .amb-sector{text-align:right;padding:11px 13px}.amb-summary-divider{height:1px;background:var(--line);margin:14px 0}
+.amb-near-panel{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--bg);font-size:12px}
+.amb-near-panel:empty{display:none}.amb-map-foot{font-size:10px;color:var(--muted);margin-top:9px}
+.amb-location-tools{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:12px}
+.amb-register-panel{margin-bottom:16px}.amb-register-panel .amb-tools input{min-width:210px;flex:1}
+.amb-tbl tbody tr:hover{background:var(--bg)}
+body.dark .amb-map-live{background:#123524;border-color:#245d3c;color:#8af2b7}
+@media(max-width:1050px){.amb-command-layout{grid-template-columns:1fr}.amb-summary-panel .amb-sectors{grid-template-columns:repeat(2,minmax(0,1fr))}.amb-leaf{height:440px}}
+@media(max-width:900px){.amb-kpis{grid-template-columns:repeat(2,1fr)}.amb-summary-panel .amb-sectors{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.amb-command-layout{gap:10px}.amb-map-panel,.amb-summary-panel,.amb-register-panel{padding:12px;border-radius:15px}.amb-leaf{height:360px}.amb-panel-head{align-items:flex-start;flex-direction:column}.amb-map-live{align-self:flex-start}.amb-summary-panel .amb-sectors{grid-template-columns:1fr}.amb-register-panel .amb-tools input{min-width:100%}}
 </style>
 <script>
 /* النقل الإسعافي: ambulances(plate,type,location,status,note,lat,lng) و ambulance_locations(location,lat,lng) اختياريان في Supabase، وإلا السجل المضمّن + مواقع محفوظة على الجهاز */
@@ -6743,7 +6768,7 @@ function renderAmbLocs(){
 }
 function ambInit(){
   if(ambMap||typeof L==='undefined')return;
-  ambMap=L.map('ambLeaf').setView([16.9,42.7],9);
+  ambMap=L.map('ambLeaf',{scrollWheelZoom:true}).setView([17.08,42.66],8);ambMap.fitBounds([[16.35,41.98],[17.86,43.34]],{padding:[18,18]});
   const bs=jzBase(ambMap);ambLyH=L.layerGroup().addTo(ambMap);ambLyC=L.layerGroup().addTo(ambMap);ambLyA=L.layerGroup().addTo(ambMap);ambLayer=L.layerGroup().addTo(ambMap);
   L.control.layers(bs,{'🏥 المنشآت':ambLyH,'📍 المراكز':ambLyC,'🚑 سيارات الإسعاف':ambLyA},{collapsed:true}).addTo(ambMap);
   ambMap.on('click',e=>{if(ambPlace){const n=ambPlace;ambPlace=null;ambSavePos(n,e.latlng.lat,e.latlng.lng);return}ambInc={lat:e.latlng.lat,lng:e.latlng.lng};renderAmbMap()});
@@ -6770,7 +6795,7 @@ function renderAmbTable(){
 }
 </script>
 <style>
-.jz-map{height:340px;border-radius:12px;z-index:0}#jz-home{height:300px}
+.jz-map{height:520px;border-radius:16px;z-index:0;min-height:420px;box-shadow:0 8px 24px #0f172a18}#jz-home{height:480px}.jz-map-card{border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--card);box-shadow:0 8px 24px #0f172a0d}.jz-map-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 12px}.jz-map-banner strong{font-size:17px}.jz-map-banner small{display:block;color:var(--muted);margin-top:4px}.jz-map-region{font-size:12px;padding:7px 11px;border-radius:20px;background:#e8f1ff;color:#1d4ed8;font-weight:800;white-space:nowrap}.jz-leg{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:10px 4px 0}
 .jz-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .jz-leg{font-size:12px;color:var(--muted);margin-top:6px}.jz-note{padding:14px;color:var(--muted);font-size:13px;text-align:center}
 .jz-ov{position:fixed;inset:0;background:#0008;z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px}
@@ -6796,9 +6821,35 @@ function jzAdmin(){return typeof profile!=='undefined'&&profile&&profile.role===
 function jzPos(f){const h=AMB_HOSP.find(x=>x.name===JZ_FAC[f]);return h?[h.lat,h.lng]:null}
 async function jzPull(){try{const {data,error}=await supabaseClient.from('facility_locations').select('facility,hospital');if(!error&&data&&data.length){data.forEach(x=>JZ_FAC[x.facility]=x.hospital);try{localStorage.setItem('jz_fac_map',JSON.stringify(JZ_FAC))}catch(e){}}}catch(e){}}
 function jzBase(map){
-  const v=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'});
+  const v=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
   const t=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'});
   v.addTo(map);return {'🗺️ خريطة':v,'🛰️ قمر صناعي':t};
+}
+function jzFacilityPopup(f,status,coords){
+  const hospital=JZ_FAC[f]||'لم يتم ربط المستشفى';
+  const color=status==='جاهزة'?'#16834b':status==='تحتاج متابعة عالية'?'#dc2626':'#d97706';
+  return `<div style="min-width:190px;direction:rtl;text-align:right;font-family:inherit">
+    <div style="font-size:14px;font-weight:900;margin-bottom:8px">🏥 ${escapeHtml(f)}</div>
+    <div style="font-size:11px;color:#64748b;margin-bottom:4px">المستشفى المرتبط</div>
+    <div style="font-size:12px;font-weight:700;margin-bottom:9px">${escapeHtml(hospital)}</div>
+    <div style="display:flex;align-items:center;gap:7px;padding:8px 9px;border-radius:9px;background:#f1f5f9;color:#172033">
+      <span style="width:9px;height:9px;border-radius:50%;background:${color};display:inline-block"></span>
+      <b style="font-size:12px">${escapeHtml(status)}</b>
+    </div>
+    <div style="font-size:10px;color:#64748b;margin-top:8px">الموقع الجغرافي: ${coords[0].toFixed(4)} ، ${coords[1].toFixed(4)}</div>
+  </div>`;
+}
+function ambVehiclePopup(r){
+  const colors={'جاهزة':'#16834b','متحركة':'#d97706','خارج الخدمة':'#dc2626'};
+  const color=colors[r.status]||'#64748b';
+  const updated=r.updated_at?fmtDate(r.updated_at):'غير متوفر';
+  return `<div style="min-width:180px;direction:rtl;text-align:right;font-family:inherit">
+    <div style="font-size:14px;font-weight:900;margin-bottom:8px">🚑 ${escapeHtml(r.plate||'سيارة إسعاف')}</div>
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:7px"><span style="background:${color};color:#fff;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:800">${escapeHtml(r.status||'غير محدد')}</span><b style="font-size:11px">${escapeHtml(r.type||'')}</b></div>
+    <div style="font-size:11px;color:#64748b">موقع التمركز</div><div style="font-size:12px;font-weight:700;margin:3px 0 7px">${escapeHtml(r.location||'غير محدد')}</div>
+    ${r.note?`<div style="font-size:11px;margin-bottom:6px">ملاحظة: ${escapeHtml(r.note)}</div>`:''}
+    <div style="font-size:10px;color:#64748b">آخر تحديث مسجل: ${escapeHtml(updated)}</div>
+  </div>`;
 }
 function jzIcon(e,color,size,badge,num){
   const b=badge!==undefined&&badge!==''?(num?`<span style="position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;border-radius:9px;background:#dc2626;color:#fff;font:700 11px/18px sans-serif;text-align:center;padding:0 4px;border:1px solid #fff">${badge}</span>`:`<span style="position:absolute;top:-9px;right:-9px;font-size:15px">${badge}</span>`):'';
@@ -6811,7 +6862,7 @@ function jzFillAmb(lyH,lyC,lyA){
     L.marker([h.lat,h.lng],{icon:jzIcon('🏥','#2563eb',34),bubblingMouseEvents:false}).bindTooltip(h.name).bindPopup(`<b>${h.name}</b><br>سيارات الإسعاف: ${a.length} (جاهزة ${g}، خارج الخدمة ${a.length-g})`+list(a)).addTo(lyH)})}
   if(lyC){lyC.clearLayers();Object.keys(AMB_CMAP).forEach(k=>{const p=ambPos[k];if(!p)return;const a=ambRows.filter(r=>r.location===k),g=a.filter(r=>r.status==='جاهزة').length;a._h=k;
     L.marker(p,{icon:jzIcon('📍','#7c3aed',30),bubblingMouseEvents:false}).bindTooltip(k).bindPopup(`<b>${k}</b><br>عند ${AMB_CMAP[k]}<br>سيارات: ${a.length} (جاهزة ${g})`+list(a)).addTo(lyC)})}
-  if(lyA){lyA.clearLayers();ambRows.filter(r=>r.lat!=null).forEach(r=>L.marker([r.lat,r.lng],{icon:jzIcon('🚑',col[r.status]||'#888',26),bubblingMouseEvents:false}).bindTooltip(r.plate).bindPopup(`<b>${r.plate}</b><br>${r.type} - ${r.status}<br>${r.location}${r.note?'<br>'+r.note:''}`).addTo(lyA))}
+  if(lyA){lyA.clearLayers();ambRows.filter(r=>r.lat!=null).forEach(r=>L.marker([r.lat,r.lng],{icon:jzIcon('🚑',col[r.status]||'#888',26),bubblingMouseEvents:false}).bindTooltip(r.plate).bindPopup(ambVehiclePopup(r)).addTo(lyA))}
 }
 function jzOpenLink(){
   const fs=typeof allFacilities!=='undefined'?allFacilities:[];
@@ -6829,11 +6880,11 @@ function jzInst(m){
   const J=JZ_M[m],host=J.host();if(!host||host.offsetParent===null)return null;
   if(m==='home'&&!visibleFacilities().some(f=>jzPos(f)))return null;
   let el;
-  if(m==='home'){if(!host.querySelector('#jz-home')){host.innerHTML='<div id="jz-home" class="jz-map"></div><div class="jz-leg" style="text-align:center">'+J.leg+'</div>'}el=document.getElementById('jz-home')}
-  else{el=document.getElementById('jz-'+m);if(!el){const c=document.createElement('div');c.className='card';c.style.margin='10px 0';c.innerHTML=`<div class="jz-head"><b>🗺️ ${J.t}</b>${jzAdmin()?'<button class="neutral" onclick="jzOpenLink()">⚙️ ربط المنشآت</button>':''}</div><div id="jz-${m}" class="jz-map"></div><div class="jz-leg">${J.leg} · 🏥 منشأة · من زر الطبقات أعلى الخريطة: 📍 المراكز 🚑 السيارات</div>`;host.parentNode.insertBefore(c,host);el=document.getElementById('jz-'+m)}}
+  if(m==='home'){if(!host.querySelector('#jz-home')){host.innerHTML='<div class="jz-map-card"><div class="jz-map-banner"><div><strong>🗺️ خريطة جاهزية منشآت تجمع جازان الصحي</strong><small>خريطة شاملة لمنطقة جازان – اضغط على المنشأة لعرض بياناتها الأساسية</small></div><span class="jz-map-region">جازان بالكامل</span></div><div id="jz-home" class="jz-map"></div><div class="jz-leg">'+J.leg+'</div></div>'}el=document.getElementById('jz-home')}
+  else{el=document.getElementById('jz-'+m);if(!el){const c=document.createElement('div');c.className='jz-map-card';c.style.margin='12px 0';c.innerHTML=`<div class="jz-map-banner"><div><strong>🗺️ ${J.t} – منطقة جازان بالكامل</strong><small>عرض جغرافي شامل من الدرب شمالاً إلى الموسم والطوال جنوباً وجزر فرسان غرباً</small></div><span class="jz-map-region">منطقة جازان</span></div><div class="jz-head">${jzAdmin()?'<button class="neutral" onclick="jzOpenLink()">⚙️ ربط المنشآت</button>':''}<span class="subline">اضغط على أي منشأة لعرض بياناتها الأساسية فقط</span></div><div id="jz-${m}" class="jz-map"></div><div class="jz-leg">${J.leg} · 🏥 منشأة · 📍 المراكز و🚑 سيارات الإسعاف من قائمة الطبقات</div>`;host.parentNode.insertBefore(c,host);el=document.getElementById('jz-'+m)}}
   if(!JZ[m]||JZ[m].el!==el){
     if(JZ[m]&&JZ[m].map)try{JZ[m].map.remove()}catch(e){}
-    const map=L.map(el).setView([16.9,42.7],9);
+    const map=L.map(el,{scrollWheelZoom:true}).setView([17.08,42.66],8);
     const bs=jzBase(map),lyC=L.layerGroup(),lyA=L.layerGroup();
     JZ[m]={el,map,layer:L.layerGroup().addTo(map),lyC,lyA,fit:false};
     L.control.layers(bs,{'📍 المراكز':lyC,'🚑 سيارات الإسعاف':lyA},{collapsed:true}).addTo(map);
@@ -6848,17 +6899,17 @@ function jzDraw(m,I){
     const open=data.incidents.filter(x=>x.facility===f&&!x.end_time);
     let mk=null;
     if(m==='home'||m==='fac'){const st=state(f),c=st==='جاهزة'?JZ_C.g:st==='تحتاج متابعة عالية'?JZ_C.r:JZ_C.o;
-      mk=L.marker(p,{icon:jzIcon('🏥',c,32,open.length||'',true)}).bindPopup(`<b>${escapeHtml(f)}</b><br>${st}<br>بلاغات مفتوحة: ${open.length}`)}
+      mk=L.marker(p,{icon:jzIcon('🏥',c,34)}).bindPopup(jzFacilityPopup(f,st,p))}
     else if(m==='inc'){if(!open.length)return;const hi=open.some(x=>incidentSeverity(x)==='يحتاج متابعة عالية');
-      mk=L.marker(p,{icon:jzIcon('🏥',hi?JZ_C.r:JZ_C.o,34,open.length,true)}).bindPopup(`<b>${escapeHtml(f)}</b><br>`+open.map(x=>escapeHtml(currentType(x))).join('<br>'))}
+      mk=L.marker(p,{icon:jzIcon('🏥',hi?JZ_C.r:JZ_C.o,34)}).bindPopup(jzFacilityPopup(f,state(f),p))}
     else if(m==='weather'){const w=weatherRows.find(x=>x.facility===f),i={'أمطار خفيفة':'🌦️','أمطار متوسطة':'🌧️','أمطار غزيرة':'⛈️'}[w&&w.weather_status]||'☀️';
-      mk=L.marker(p,{icon:jzIcon('🏥',{'☀️':'#38bdf8','🌦️':'#2563eb','🌧️':'#7c3aed','⛈️':'#dc2626'}[i],32,i,false)}).bindPopup(`<b>${escapeHtml(f)}</b><br>${i} ${escapeHtml((w&&w.weather_status)||'لا توجد أمطار')}`)}
+      mk=L.marker(p,{icon:jzIcon('🏥',{'☀️':'#38bdf8','🌦️':'#2563eb','🌧️':'#7c3aed','⛈️':'#dc2626'}[i],32)}).bindPopup(jzFacilityPopup(f,state(f),p))}
     else if(m==='cap'){const r=capacityRows.find(x=>x.facility===f&&x.resource_type==='أسرة الطوارئ');let c=JZ_C.n,t='لم يُحدَّث';
       if(r){const e=erCapacityStatus(r.total_capacity,r.current_count);c=JZ_C[{green:'g',orange:'o',red:'r'}[e.cls]];t=`${e.label} — الطوارئ ${Number(r.current_count||0)}/${Number(r.total_capacity||0)}`}
-      mk=L.marker(p,{icon:jzIcon('🏥',c,32)}).bindPopup(`<b>${escapeHtml(f)}</b><br>${t}`)}
+      mk=L.marker(p,{icon:jzIcon('🏥',c,32)}).bindPopup(jzFacilityPopup(f,state(f),p))}
     if(mk){mk.options.bubblingMouseEvents=false;mk.bindTooltip(f).addTo(I.layer);pts.push(p)}
   });
-  if(pts.length&&!I.fit){I.map.fitBounds(pts,{padding:[24,24],maxZoom:10});I.fit=true}
+  if(!I.fit){I.map.fitBounds([[16.35,41.98],[17.86,43.34]],{padding:[18,18]});I.fit=true}
   const old=I.el.parentNode.querySelector('.jz-note');if(old)old.remove();
   if(!mapped)I.el.insertAdjacentHTML('afterend','<div class="jz-note">'+(jzAdmin()?'لم تُربط المنشآت بالمستشفيات بعد، اضغط "⚙️ ربط المنشآت".':'الخريطة غير مفعّلة بعد.')+'</div>');
   else if(m==='inc'&&!pts.length)I.el.insertAdjacentHTML('afterend','<div class="jz-note">لا توجد بلاغات مفتوحة حاليًا.</div>');
@@ -6931,4 +6982,11 @@ function jzRefresh(){
   .reference-hero .hero-scenery{min-width:140px!important;max-width:180px!important;height:62px!important}
   .reference-hero .command-copy > .blue-header-identity{min-width:150px!important}
 }
+</style>
+
+<style id="jz-map-v31-override">
+#ambLeaf.amb-leaf{height:560px!important;min-height:460px!important;border-radius:16px!important;overflow:hidden!important}
+.amb-command-layout{grid-template-columns:minmax(0,2fr) minmax(260px,.82fr)!important;align-items:start!important}
+.amb-map-panel,.amb-summary-panel,.amb-register-panel{border-radius:18px!important}
+@media(max-width:800px){.jz-map{height:430px!important;min-height:380px!important}#jz-home{height:430px!important}#ambLeaf.amb-leaf{height:460px!important;min-height:400px!important}.amb-command-layout{grid-template-columns:1fr!important}.jz-map-banner{align-items:flex-start;flex-direction:column}.jz-map-region{align-self:flex-start}}
 </style>
