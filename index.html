@@ -6989,4 +6989,65 @@ function jzRefresh(){
 .amb-command-layout{grid-template-columns:minmax(0,2fr) minmax(260px,.82fr)!important;align-items:start!important}
 .amb-map-panel,.amb-summary-panel,.amb-register-panel{border-radius:18px!important}
 @media(max-width:800px){.jz-map{height:430px!important;min-height:380px!important}#jz-home{height:430px!important}#ambLeaf.amb-leaf{height:460px!important;min-height:400px!important}.amb-command-layout{grid-template-columns:1fr!important}.jz-map-banner{align-items:flex-start;flex-direction:column}.jz-map-region{align-self:flex-start}}
+
+/* ===== Jazan command-centre home redesign (presentation only) ===== */
+body{background:#06182b!important;color:#edf6ff!important}
+#app,.app{background:transparent!important}
+.dashboard-home{background:radial-gradient(ellipse at 50% -20%,#123d63 0,#071f38 48%,#041529 100%)!important;color:#edf6ff!important;padding:14px!important;border-radius:18px;min-height:calc(100vh - 24px)}
+.dashboard-home .command-hero.reference-hero{min-height:88px!important;border-radius:0 0 16px 16px!important;background:linear-gradient(105deg,#04172c,#082c50 55%,#06365b)!important;border:1px solid rgba(67,190,255,.22)!important;box-shadow:0 12px 32px #0005!important}
+.dashboard-home .command-hero-content{min-height:88px!important;padding:12px 22px!important;gap:18px!important}
+.dashboard-home .command-copy{display:flex!important;align-items:center!important;gap:18px!important;max-width:none!important;width:100%!important}
+.dashboard-home .jazan-hero-logo img{width:54px!important;height:54px!important;object-fit:contain!important}
+.dashboard-home .hero-title-stack h2{font-size:clamp(20px,2.2vw,29px)!important;margin:0 0 4px!important;color:#fff!important}
+.dashboard-home .hero-cluster-name{font-size:12px!important;color:#c5e6ff!important}
+.dashboard-home .hero-identity-divider{height:48px!important;border-color:#16c6e9!important}
+.dashboard-home .blue-header-identity{margin-inline-start:auto!important}
+.dashboard-home .identity-label{color:#75b9e5!important}
+.dashboard-home .identity-name{color:#fff!important}
+.dashboard-home .blue-header-actions button{background:#0b4774!important;border:1px solid #20a8e8!important;color:#fff!important;border-radius:12px!important}
+.dashboard-home .dashboard-heading{margin:14px 2px 9px!important}
+.dashboard-home .dashboard-heading .title{color:#fff!important;font-size:16px!important}
+.dashboard-home .dashboard-heading .subline{color:#9dbbd3!important}
+.dashboard-home .dashboard-live{background:#073e38!important;color:#72f0b0!important;border-color:#138c70!important}
+.dashboard-home .executive-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+.dashboard-home .exec-stat{min-height:94px!important;border-radius:13px!important;padding:14px 18px!important;background:linear-gradient(120deg,#07365d,#0b4b78)!important;border:1px solid #1678b5!important;box-shadow:0 8px 22px #0003!important;color:#fff!important}
+.dashboard-home .exec-stat span,.dashboard-home .exec-stat small{color:#d2e9fa!important}
+.dashboard-home .exec-stat b{font-size:32px!important;color:#fff!important}
+.dashboard-home .exec-icon{background:#ffffff1a!important;color:#bceaff!important;width:46px!important;height:46px!important;font-size:23px!important}
+.dashboard-home .ready-stat{background:linear-gradient(120deg,#064c37,#08734d)!important;border-color:#12c987!important}
+.dashboard-home .ready-stat .exec-icon{color:#baffdf!important}
+.dashboard-home .incident-stat{background:linear-gradient(120deg,#66330f,#a64d14)!important;border-color:#f59e0b!important}
+.dashboard-home .incident-stat .exec-icon{color:#ffe1a8!important}
+.dashboard-home .professional-home-grid{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(280px,.78fr)!important;grid-template-areas:'map map readiness' 'weather capacity incidents'!important;gap:12px!important;margin-top:13px!important;align-items:stretch!important}
+.dashboard-home .pro-panel{min-width:0!important;min-height:220px!important;padding:14px!important;border-radius:14px!important;background:linear-gradient(150deg,#092b4a,#071f38)!important;border:1px solid #17618e!important;box-shadow:0 8px 24px #0004!important;color:#edf7ff!important}
+.dashboard-home .pro-panel-head{border-bottom:1px solid #1b4c6c!important;padding-bottom:10px!important}
+.dashboard-home .pro-panel-head b{font-size:14px!important;color:#f3f9ff!important}
+.dashboard-home .pro-panel-head span{color:#91b8d4!important}
+.dashboard-home .pro-panel-head button{color:#32c3ff!important}
+.dashboard-home .pro-content{color:#eaf5ff!important}
+.dashboard-home .pro-incident-row{border-bottom-color:#16415e!important}
+.dashboard-home .pro-incident-row b,.dashboard-home .pro-stat-line b{color:#f1f8ff!important}
+.dashboard-home .pro-incident-row span:not(.pro-status),.dashboard-home .pro-incident-row time,.dashboard-home .pro-stat-line small{color:#9dbbd3!important}
+.dashboard-home .pro-stat-line strong{color:#dff4ff!important}
+.dashboard-home .capacity-three div{background:#0c3859!important;border-color:#1b5a80!important}
+.dashboard-home .capacity-three b,.dashboard-home .capacity-ring strong{color:#fff!important}
+.dashboard-home .capacity-three span{color:#a9c9df!important}
+.dashboard-home .regional-weather b{color:#fff!important}
+.dashboard-home .regional-weather span,.dashboard-home .regional-weather small{color:#a9c9df!important}
+.dashboard-home .readiness-map{height:330px!important;max-width:none!important;margin:5px auto 0!important;border-radius:12px!important;background:radial-gradient(ellipse at 48% 50%,#12496b,#082b48 68%,#061d34)!important;border:1px solid #14557d!important}
+.dashboard-home .map-silhouette{left:34%!important;width:32%!important;background:linear-gradient(145deg,#2b7393,#155173)!important;filter:drop-shadow(0 0 12px #27bfff55)!important;opacity:.95!important}
+.dashboard-home .map-dot{width:13px!important;height:13px!important;border:2px solid #e9f8ff!important;box-shadow:0 0 0 4px #ffffff18,0 0 14px currentColor!important}
+.dashboard-home .map-dot.green{background:#39e58d!important}.dashboard-home .map-dot.orange{background:#ffb323!important}.dashboard-home .map-dot.red{background:#ff3155!important}
+.dashboard-home .map-label,.dashboard-home .map-north{color:#d8efff!important}
+.dashboard-home .pro-map{min-height:390px!important}
+.dashboard-home .pro-map .pro-panel-head{margin-bottom:6px!important}
+.dashboard-home .pro-active-only{display:none!important}
+.dashboard-home .mini-empty{color:#9dbbd3!important}
+.dashboard-home .pro-status{border:1px solid #285c7b!important}
+.dashboard-home .pro-weather,.dashboard-home .pro-capacity,.dashboard-home .pro-incidents,.dashboard-home .pro-readiness{min-height:230px!important}
+.dashboard-home .pro-bar{background:#164363!important}
+.dashboard-home .pro-bar>i{box-shadow:0 0 9px #35baff88!important}
+@media(max-width:1050px){.dashboard-home .professional-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:'map map' 'readiness capacity' 'incidents weather'!important}.dashboard-home .pro-map{min-height:350px!important}}
+@media(max-width:650px){.dashboard-home{padding:8px!important}.dashboard-home .command-hero-content{padding:10px!important}.dashboard-home .command-copy{gap:8px!important;flex-wrap:wrap!important}.dashboard-home .jazan-hero-logo img{width:40px!important;height:40px!important}.dashboard-home .hero-identity-divider,.dashboard-home .blue-header-identity{display:none!important}.dashboard-home .executive-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}.dashboard-home .exec-stat{padding:9px 7px!important;grid-template-columns:1fr!important;text-align:center!important;min-height:88px!important}.dashboard-home .exec-icon{display:none!important}.dashboard-home .exec-stat b{font-size:24px!important}.dashboard-home .exec-stat small{display:none!important}.dashboard-home .professional-home-grid{grid-template-columns:1fr!important;grid-template-areas:'map' 'readiness' 'incidents' 'capacity' 'weather'!important}.dashboard-home .readiness-map{height:260px!important}.dashboard-home .pro-panel{min-height:190px!important}}
+
 </style>
