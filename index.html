@@ -1477,7 +1477,7 @@ html,body{background:#06182b!important}
 <!-- AMBULANCE TRANSPORT -->
 <div class="section" id="ambulancePage" style="display:none">
   <div class="title">🚑 النقل الإسعافي</div>
-  <div class="subline">توزيع سيارات الإسعاف على القطاعات، المتاح والمتحرك، وأقرب إسعاف لموقع البلاغ. <span id="ambSrc"></span></div>
+  <div class="subline">توزيع سيارات الإسعاف على القطاعات، الجاهز وخارج الخدمة، وأقرب إسعاف لموقع البلاغ. <span id="ambSrc"></span></div>
   <div class="capacity-toolbar">
     <button class="secondary" onclick="showDashboardPage()">↩️ العودة للوحة المتابعة</button>
     <button class="neutral" onclick="loadAmbulances(true)">🔄 تحديث البيانات</button>
@@ -1486,7 +1486,7 @@ html,body{background:#06182b!important}
   <div class="amb-command-layout">
     <div class="amb-box amb-map-panel">
       <div class="amb-panel-head"><div><h4>🗺️ خريطة انتشار سيارات الإسعاف</h4><p>اضغط على الخريطة لتحديد موقع بلاغ وعرض أقرب السيارات الجاهزة</p></div><span class="amb-map-live">عرض المواقع المسجلة</span></div>
-      <div class="amb-map-legend"><span><i class="amb-dot g"></i> جاهزة</span><span><i class="amb-dot o"></i> متحركة</span><span><i class="amb-dot r"></i> خارج الخدمة</span><span>🏥 المنشآت</span><span>📍 المراكز</span></div>
+      <div class="amb-map-legend"><span><i class="amb-dot g"></i> جاهزة</span><span><i class="amb-dot r"></i> خارج الخدمة</span><span>🏥 المنشآت</span><span>📍 المراكز</span></div>
       <div id="ambPlaceMsg"></div><div id="ambLeaf" class="amb-leaf"></div>
       <div id="ambNear" class="amb-near-panel"></div>
       <div class="amb-map-foot">تنبيه: العلامات تمثل مواقع التمركز أو المواقع المحددة يدوياً، ولا تعني تتبعاً لحظياً للمركبات.</div>
@@ -1494,7 +1494,7 @@ html,body{background:#06182b!important}
     <div class="amb-box amb-summary-panel"><h4>📊 ملخص الأسطول</h4><div id="ambKpis" class="amb-kpis"></div><div class="amb-summary-divider"></div><h4>التوزيع حسب القطاع</h4><div id="ambSectors" class="amb-sectors"></div></div>
   </div>
   <div class="amb-box amb-register-panel"><div class="amb-panel-head"><div><h4>🚑 سجل سيارات الإسعاف</h4><p>بحث وتصنيف المركبات حسب القطاع والحالة</p></div></div>
-    <div class="amb-tools"><input id="ambQ" placeholder="بحث برقم اللوحة" oninput="renderAmbTable()"><select id="ambSec" onchange="renderAmbTable()"><option value="">كل القطاعات</option><option value="north">الشمال</option><option value="center">الوسط</option><option value="south">الجنوب</option><option value="none">غير محدد</option></select><select id="ambSt" onchange="renderAmbTable()"><option value="">كل الحالات</option><option>جاهزة</option><option>متحركة</option><option>خارج الخدمة</option></select></div>
+    <div class="amb-tools"><input id="ambQ" placeholder="بحث برقم اللوحة" oninput="renderAmbTable()"><select id="ambSec" onchange="renderAmbTable()"><option value="">كل القطاعات</option><option value="north">الشمال</option><option value="center">الوسط</option><option value="south">الجنوب</option><option value="none">غير محدد</option></select><select id="ambSt" onchange="renderAmbTable()"><option value="">كل الحالات</option><option>جاهزة</option><option>خارج الخدمة</option></select></div>
     <details class="amb-location-tools"><summary>⚙️ إدارة مواقع تمركز السيارات</summary><div id="ambLocs" class="amb-scroll" style="max-height:260px"></div></details>
     <div class="amb-scroll"><table class="amb-tbl"><thead><tr><th>اللوحة</th><th>النوع</th><th>الموقع</th><th>الحالة</th><th>ملاحظة</th><th id="ambActTh" style="display:none">إجراء</th></tr></thead><tbody id="ambBody"></tbody></table></div>
   </div>
@@ -6961,15 +6961,15 @@ function ambStale(r){return ambLive&&!!r.updated_at&&(Date.now()-new Date(r.upda
 async function ambConfirm(plate){
   if(!ambCanEdit()||!ambLive)return;
   const r=ambRows.find(x=>x.plate===plate);if(!r)return;
-  const {error}=await supabaseClient.from('ambulances').update({note:r.note||''}).eq('plate',plate);
-  if(error){toast('❌ تعذر التأكيد');return}
+  const {data:upd,error}=await supabaseClient.from('ambulances').update({note:r.note||''}).eq('plate',plate).select('plate');
+  if(error||!upd||!upd.length){toast('❌ تعذر التأكيد: '+(error?(error.message||error.code):'لا توجد صلاحية كتابة'));return}
   r.updated_at=new Date().toISOString();renderAmb();toast('✅ تم تأكيد حالة '+plate);
 }
 async function ambConfirmAll(){
   if(!ambCanEdit()||!ambLive)return;
   if(!confirm('تأكيد أن حالة جميع السيارات المعروضة صحيحة اليوم؟'))return;
-  const {error}=await supabaseClient.from('ambulances').update({updated_at:new Date().toISOString()}).neq('plate','');
-  if(error){toast('❌ تعذر التأكيد: '+(error.message||''));return}
+  const {data:upd,error}=await supabaseClient.from('ambulances').update({updated_at:new Date().toISOString()}).neq('plate','').select('plate');
+  if(error||!upd||!upd.length){toast('❌ تعذر التأكيد: '+(error?(error.message||error.code):'لا توجد صلاحية كتابة'));return}
   toast('✅ تم تأكيد حالة كل السيارات');loadAmbulances(true);
 }
 async function ambShowHistory(plate){
@@ -6984,16 +6984,17 @@ async function ambShowHistory(plate){
 async function ambSetStatus(plate,status){
   if(!ambCanEdit())return;
   if(!ambLive){toast('⚠️ الجدول غير مربوط — شغّل ملف SQL أولاً');return}
-  const {error}=await supabaseClient.from('ambulances').update({status}).eq('plate',plate);
-  if(error){toast('❌ تعذر حفظ الحالة: '+(error.message||''));loadAmbulances(true);return}
+  const {data:upd,error}=await supabaseClient.from('ambulances').update({status}).eq('plate',plate).select('plate,status');
+  if(error){toast('❌ تعذر حفظ الحالة: '+(error.message||error.code||''));loadAmbulances(true);return}
+  if(!upd||!upd.length){toast('❌ لم يُحفظ التغيير: لا توجد صلاحية كتابة (RLS) أو السيارة غير موجودة في الجدول');loadAmbulances(true);return}
   const r=ambRows.find(x=>x.plate===plate);if(r)r.status=status;renderAmb();toast('✅ تم تحديث حالة '+plate);
 }
 async function ambEditNote(plate){
   if(!ambCanEdit()||!ambLive)return;
   const r=ambRows.find(x=>x.plate===plate);if(!r)return;
   const v=prompt('ملاحظة السيارة '+plate,r.note||'');if(v===null)return;
-  const {error}=await supabaseClient.from('ambulances').update({note:v.trim()}).eq('plate',plate);
-  if(error){toast('❌ تعذر حفظ الملاحظة');return}
+  const {data:upd,error}=await supabaseClient.from('ambulances').update({note:v.trim()}).eq('plate',plate).select('plate');
+  if(error||!upd||!upd.length){toast('❌ لم تُحفظ الملاحظة: '+(error?(error.message||error.code):'لا توجد صلاحية كتابة'));return}
   r.note=v.trim();renderAmbTable();
 }
 function ambApply(){const n={};ambRows.forEach(r=>{if(r._own)return;const p=ambPos[r.location];if(!p){r.lat=null;r.lng=null;return}const key=p[0]+','+p[1],i=n[key]=(n[key]||0)+1,d=0.006*Math.ceil(i/6);r.lat=p[0]+d*Math.sin(i*2.4);r.lng=p[1]+d*Math.cos(i*2.4)})}
@@ -7010,7 +7011,7 @@ async function ambMigrateLocal(dbLoc){
 }
 async function ambSavePos(name,lat,lng){
   const prev=ambPos[name];ambPos[name]=[lat,lng];
-  try{const {error}=await supabaseClient.from('ambulance_locations').upsert({location:name,lat,lng});if(error)throw error;toast('✅ حُفظ موقع '+name+' لجميع الأجهزة')}
+  try{const {data:up,error}=await supabaseClient.from('ambulance_locations').upsert({location:name,lat,lng}).select();if(error||!up||!up.length)throw (error||new Error('no rows'));toast('✅ حُفظ موقع '+name+' لجميع الأجهزة')}
   catch(e){if(prev)ambPos[name]=prev;else delete ambPos[name];toast('❌ لم يُحفظ الموقع — تحقق من الصلاحية أو الاتصال')}
   ambApply();renderAmb();
 }
@@ -7018,8 +7019,8 @@ function ambStartPlace(i){ambPlace=ambLocs()[i].name;renderAmbLocs();window.scro
 function ambLocs(){const o={};ambRows.forEach(r=>{(o[r.location]=o[r.location]||{name:r.location,n:0}).n++});return Object.values(o).map(x=>({...x,placed:!!ambPos[x.name]})).sort((a,b)=>a.placed-b.placed||b.n-a.n)}
 function renderAmb(){
   const c=s=>ambRows.filter(r=>r.status===s).length;
-  document.getElementById('ambKpis').innerHTML=[['الإجمالي',ambRows.length],['جاهزة',c('جاهزة')],['متحركة',c('متحركة')],['خارج الخدمة',c('خارج الخدمة')]].map(x=>`<div class="amb-kpi"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('')+(ambLive?(()=>{const n=ambRows.filter(ambStale).length;return `<div class="amb-kpi" style="grid-column:1/-1;${n?'border:1px solid #dc2626':''}"><b>${n}</b><span>${n?'⏳ سيارات لم تُحدَّث حالتها منذ أكثر من 24 ساعة':'✅ كل الحالات محدّثة خلال 24 ساعة'}</span></div>`})():'');
-  document.getElementById('ambSectors').innerHTML=Object.keys(AMB_SECT).map(k=>{const a=ambRows.filter(r=>ambSector(r)===k),n=s=>a.filter(r=>r.status===s).length;return`<div class="amb-sector"><h4>قطاع ${AMB_SECT[k]} (${a.length})</h4><div class="r"><span>جاهزة</span><b>${n('جاهزة')}</b></div><div class="r"><span>متحركة</span><b>${n('متحركة')}</b></div><div class="r"><span>خارج الخدمة</span><b>${n('خارج الخدمة')}</b></div></div>`}).join('');
+  document.getElementById('ambKpis').innerHTML=[['الإجمالي',ambRows.length],['جاهزة',c('جاهزة')],['خارج الخدمة',c('خارج الخدمة')]].map(x=>`<div class="amb-kpi"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('')+(ambLive?(()=>{const n=ambRows.filter(ambStale).length;return `<div class="amb-kpi" style="grid-column:1/-1;${n?'border:1px solid #dc2626':''}"><b>${n}</b><span>${n?'⏳ سيارات لم تُحدَّث حالتها منذ أكثر من 24 ساعة':'✅ كل الحالات محدّثة خلال 24 ساعة'}</span></div>`})():'');
+  document.getElementById('ambSectors').innerHTML=Object.keys(AMB_SECT).map(k=>{const a=ambRows.filter(r=>ambSector(r)===k),n=s=>a.filter(r=>r.status===s).length;return`<div class="amb-sector"><h4>قطاع ${AMB_SECT[k]} (${a.length})</h4><div class="r"><span>جاهزة</span><b>${n('جاهزة')}</b></div><div class="r"><span>خارج الخدمة</span><b>${n('خارج الخدمة')}</b></div></div>`}).join('');
   renderAmbMap();renderAmbLocs();renderAmbTable();
 }
 function renderAmbLocs(){
@@ -7050,9 +7051,9 @@ function renderAmbNear(){
   el.innerHTML='<div style="margin-bottom:6px">🏥 أقرب مستشفى: <b>'+nh.h.name+'</b> ('+nh.d.toFixed(1)+' كم)</div><b>أقرب 5 سيارات جاهزة:</b><table class="amb-tbl">'+ambNearest().map((x,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(x.r.plate)}</td><td>${escapeHtml(x.r.type)}</td><td>${escapeHtml(x.r.location)}</td><td>${x.d.toFixed(1)} كم</td></tr>`).join('')+'</table>';
 }
 function renderAmbTable(){
-  const q=document.getElementById('ambQ').value.trim().toLowerCase(),s=document.getElementById('ambSec').value,t=document.getElementById('ambSt').value,cls={'جاهزة':'g','متحركة':'o','خارج الخدمة':'r'};
+  const q=document.getElementById('ambQ').value.trim().toLowerCase(),s=document.getElementById('ambSec').value,t=document.getElementById('ambSt').value,cls={'جاهزة':'g','خارج الخدمة':'r'};
   const adm=ambCanEdit()&&ambLive;document.getElementById('ambActTh').style.display=adm?'':'none';{const b=document.getElementById('ambConfirmAll');if(b)b.style.display=adm?'':'none'}
-  const opts=cur=>['جاهزة','متحركة','خارج الخدمة'].map(o=>`<option value="${o}"${o===cur?' selected':''}>${o}</option>`).join('');
+  const opts=cur=>['جاهزة','خارج الخدمة'].map(o=>`<option value="${o}"${o===cur?' selected':''}>${o}</option>`).join('');
   document.getElementById('ambBody').innerHTML=ambRows.filter(r=>(!q||String(r.plate).toLowerCase().includes(q))&&(!s||ambSector(r)===s)&&(!t||r.status===t)).map(r=>`<tr><td>${escapeHtml(r.plate)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.location)}</td><td><span class="amb-tag ${cls[r.status]||''}">${escapeHtml(r.status)}</span>${ambStale(r)?`<br><span class="amb-tag r" title="لم تُحدَّث أو تُؤكَّد حالتها">⏳ منذ ${ambAgeText(r)}</span>`:''}</td><td>${escapeHtml(r.note||'')}</td>${adm?`<td style="white-space:nowrap"><select onchange="ambSetStatus(this.dataset.p,this.value)" data-p="${escapeAttr(r.plate)}">${opts(r.status)}</select> <button class="neutral" title="ملاحظة" data-p="${escapeAttr(r.plate)}" onclick="ambEditNote(this.dataset.p)">📝</button> <button class="neutral" title="تأكيد الحالة" data-p="${escapeAttr(r.plate)}" onclick="ambConfirm(this.dataset.p)">✔️</button> <button class="neutral" title="السجل" data-p="${escapeAttr(r.plate)}" onclick="ambShowHistory(this.dataset.p)">📜</button></td>`:''}</tr>`).join('');
 }
 </script>
@@ -7102,7 +7103,7 @@ function jzFacilityPopup(f,status,coords){
   </div>`;
 }
 function ambVehiclePopup(r){
-  const colors={'جاهزة':'#16834b','متحركة':'#d97706','خارج الخدمة':'#dc2626'};
+  const colors={'جاهزة':'#16834b','خارج الخدمة':'#dc2626'};
   const color=colors[r.status]||'#64748b';
   const updated=r.updated_at?fmtDate(r.updated_at):'غير متوفر';
   return `<div style="min-width:180px;direction:rtl;text-align:right;font-family:inherit">
@@ -7118,8 +7119,8 @@ function jzIcon(e,color,size,badge,num){
   return L.divIcon({html:`<div style="position:relative;width:${size}px;height:${size}px;border-radius:50%;background:#fff;border:3px solid ${color};display:flex;align-items:center;justify-content:center;font-size:${Math.round(size*.52)}px;box-shadow:0 2px 6px #0006">${e}${b}</div>`,className:'',iconSize:[size,size],iconAnchor:[size/2,size/2]});
 }
 function jzFillAmb(lyH,lyC,lyA){
-  const col={'جاهزة':'#16834b','متحركة':'#d97706','خارج الخدمة':'#dc2626'};
-  const list=a=>a.length?'<br>'+a.map(r=>escapeHtml(r.plate)+' '+(r.status==='جاهزة'?'✅':r.status==='متحركة'?'🟠':'⛔')+(r.location!==a._h?' ('+escapeHtml(r.location)+')':'')).join('<br>'):'';
+  const col={'جاهزة':'#16834b','خارج الخدمة':'#dc2626'};
+  const list=a=>a.length?'<br>'+a.map(r=>escapeHtml(r.plate)+' '+(r.status==='جاهزة'?'✅':'⛔')+(r.location!==a._h?' ('+escapeHtml(r.location)+')':'')).join('<br>'):'';
   if(lyH){lyH.clearLayers();AMB_HOSP.forEach(h=>{const a=ambRows.filter(r=>(AMB_CMAP[r.location]||r.location)===h.name),g=a.filter(r=>r.status==='جاهزة').length;a._h=h.name;
     L.marker([h.lat,h.lng],{icon:jzIcon('🏥','#2563eb',34),bubblingMouseEvents:false}).bindTooltip(h.name).bindPopup(`<b>${h.name}</b><br>سيارات الإسعاف: ${a.length} (جاهزة ${g}، خارج الخدمة ${a.length-g})`+list(a)).addTo(lyH)})}
   if(lyC){lyC.clearLayers();Object.keys(AMB_CMAP).forEach(k=>{const p=ambPos[k];if(!p)return;const a=ambRows.filter(r=>r.location===k),g=a.filter(r=>r.status==='جاهزة').length;a._h=k;
