@@ -7449,12 +7449,36 @@ function jzRefresh(){
 #kpiWall .kpi-interact-hint{margin-top:18px;color:#77b9df;font-size:14px}
 #kpiWall .kr{cursor:pointer;transition:.18s}#kpiWall .kr:hover{border-color:#35b9f5;transform:translateX(-2px)}
 #kpiWall .kd p{cursor:pointer}#kpiWall .kn b{display:flex;align-items:center;gap:8px}
+
+#kpiWall .kb{gap:12px;padding:14px 20px}
+#kpiWall .kOverview{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;direction:rtl}
+#kpiWall .kTile{position:relative;min-height:116px;border:1px solid var(--kc,#168bd0);border-radius:14px;padding:14px 16px;background:linear-gradient(135deg,rgba(14,61,102,.96),rgba(5,28,55,.98));box-shadow:inset 0 0 24px rgba(39,156,225,.10),0 8px 24px rgba(0,0,0,.18);color:#fff;text-align:right;cursor:pointer;overflow:hidden}
+#kpiWall .kTile:after{content:'';position:absolute;inset:auto -20px -50px auto;width:140px;height:100px;border-radius:50%;background:var(--glow,rgba(0,190,255,.18));filter:blur(24px)}
+#kpiWall .kTile .ki{font-size:25px;float:right;margin-left:9px}#kpiWall .kTile .kl{font-size:14px;color:#b7d9f2;font-weight:700}#kpiWall .kTile strong{display:block;font-size:clamp(25px,3vw,40px);line-height:1.45;margin-top:4px}#kpiWall .kTile small{color:#70e7ae;font-size:13px}
+#kpiWall .kMid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(250px,.9fr);gap:12px;min-height:245px}
+#kpiWall .kPanel{border:1px solid rgba(51,166,226,.65);border-radius:15px;background:linear-gradient(145deg,rgba(10,43,78,.96),rgba(4,24,48,.98));padding:15px;box-shadow:inset 0 0 25px rgba(22,137,203,.08)}
+#kpiWall .kPanel h3{font-size:18px;margin:0 0 12px;color:#f2f8ff;display:flex;align-items:center;gap:8px}
+#kpiWall .kPeriod{display:flex;gap:5px;margin-right:auto}#kpiWall .kPeriod button{border:1px solid #1b679a;border-radius:18px;background:#0b3156;color:#d8edff;padding:5px 12px;cursor:pointer}#kpiWall .kPeriod button.on{background:#1764ec;border-color:#318cff}
+#kpiWall .kBars{height:175px;display:flex;align-items:end;justify-content:space-around;gap:15px;border-bottom:1px solid #3b739b;padding:10px 12px 0;background:repeating-linear-gradient(to top,transparent 0,transparent 42px,rgba(117,177,215,.12) 43px,transparent 44px)}
+#kpiWall .kBar{flex:1;max-width:140px;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:6px;cursor:pointer;color:#d9edff;font-size:12px;text-align:center}
+#kpiWall .kBar i{display:block;width:75%;min-height:4px;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#35b9ff,#1260d8);box-shadow:0 0 18px rgba(39,165,255,.25);transition:height .25s}
+#kpiWall .kBar b{font-size:13px;color:#fff}#kpiWall .kSide{display:flex;align-items:center;justify-content:space-around;gap:12px;min-height:190px}
+#kpiWall .kRing{width:clamp(110px,12vw,155px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#13d6a0 var(--pct,96%),#143c5e 0);position:relative;box-shadow:0 0 25px rgba(20,214,160,.18)}#kpiWall .kRing:before{content:'';position:absolute;inset:12px;border-radius:50%;background:#082746}#kpiWall .kRing b{z-index:1;font-size:25px}
+#kpiWall .kBottom{display:grid;grid-template-columns:1fr 1fr 1.05fr;gap:12px}
+#kpiWall .kDonut{width:120px;height:120px;border-radius:50%;background:conic-gradient(#249cf0 0 42%,#16d6a4 42% 77%,#ffb52e 77% 92%,#8b65ed 92%);position:relative;margin:8px auto}
+#kpiWall .kDonut:after{content:'الأداء';position:absolute;inset:25px;border-radius:50%;background:#092847;display:grid;place-items:center;color:#fff;font-weight:800}
+#kpiWall .kLegend{display:flex;justify-content:space-between;padding:4px 0;color:#d6eaff;border-bottom:1px solid rgba(83,153,197,.15);font-size:13px}
+#kpiWall .kAlert{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(83,153,197,.18);font-size:13px;color:#e7f4ff}#kpiWall .kAlert:last-child{border:0}#kpiWall .kDot{width:9px;height:9px;border-radius:50%;background:#ff635d;flex:none}
+#kpiWall .kQuick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#kpiWall .kQuick button{background:#092b4d;border:1px solid #155784;border-radius:12px;color:#fff;padding:12px 5px;cursor:pointer}#kpiWall .kQuick b{display:block;font-size:22px;margin:5px 0}#kpiWall .kQuick span{font-size:12px;color:#b9d8ef}
+#kpiWall .kTopline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}#kpiWall .kTopline .kn{margin-left:auto}
+#kpiWall .kOverview button:hover,#kpiWall .kQuick button:hover{filter:brightness(1.2);transform:translateY(-2px)}
+@media(max-width:1000px){#kpiWall .kOverview{grid-template-columns:repeat(2,minmax(0,1fr))}#kpiWall .kMid{grid-template-columns:1fr}#kpiWall .kBottom{grid-template-columns:1fr}#kpiWall .kQuick{grid-template-columns:repeat(2,1fr)}}
 </style>
 <div id="kpiWall">
   <div class="kh">
     <div class="klogo"><img src="https://www.health.sa/_next/image?q=75&url=https%3A%2F%2Fcmsapi.health.sa%2F19-ii6xyu.png&w=640" alt="شعار تجمع جازان الصحي"></div>
     <div class="kt"><h1>عمليات تجمع جازان الصحي</h1><div>مؤشرات الأداء · <span id="kUpd"></span></div></div>
-    <div class="kc"><select id="kSel" onchange="kpiPick()"></select><span id="kPer" style="display:flex;gap:6px"></span><button onclick="kpiCopyScreenLink()">🔗 نسخ رابط الشاشة</button><button id="kFs" onclick="kpiFsToggle()">تكبير الشاشة</button><button onclick="kpiClose()">إغلاق ✕</button></div>
+    <div class="kc"><select id="kSel" onchange="kpiPick()"></select><span id="kPer" style="display:flex;gap:6px"></span><button onclick="kpiShowOverview(true)">نظرة عامة</button><button onclick="kpiCopyScreenLink()">🔗 نسخ رابط الشاشة</button><button id="kFs" onclick="kpiFsToggle()">تكبير الشاشة</button><button onclick="kpiClose()">إغلاق ✕</button></div>
   </div>
   <div class="kb" id="kBody"></div>
 </div>
@@ -7768,7 +7792,7 @@ var kpiS={k:'mv_req',p:'m'},kpiArr=[],kpiT=null,kpiBuilt=false,kpiSelI=0,kpiScre
 try{var _ks=JSON.parse(localStorage.getItem('jz_kpi_sel')||'null');if(_ks&&_ks.k)kpiS=_ks}catch(e){}
 function kpiReadUrl(){try{var u=new URL(location.href),k=u.searchParams.get('kpi'),p=u.searchParams.get('period');if(k)kpiS.k=k;if(['d','m','q','y'].includes(p))kpiS.p=p;kpiScreenMode=!!k}catch(e){}}
 function kpiWriteUrl(){try{var u=new URL(location.href);u.searchParams.set('kpi',kpiS.k);u.searchParams.set('period',kpiS.p);u.searchParams.set('display','1');history.replaceState({},'',u.toString())}catch(e){}}
-function kpiCopyScreenLink(){kpiWriteUrl();var u=location.href;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(function(){toast('✅ تم نسخ رابط الشاشة المخصص')}).catch(function(){prompt('انسخ رابط الشاشة:',u)})}else prompt('انسخ رابط الشاشة:',u)}
+function kpiCopyScreenLink(){if(kpiScreenMode)kpiWriteUrl();else{var z=new URL(location.href);z.searchParams.delete('kpi');z.searchParams.delete('display');history.replaceState({},'',z.toString())}var u=location.href;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(function(){toast('✅ تم نسخ رابط الشاشة المخصص')}).catch(function(){prompt('انسخ رابط الشاشة:',u)})}else prompt('انسخ رابط الشاشة:',u)}
 function $k(i){return document.getElementById(i)}
 function kHome(m){var a=(typeof ambRows!=='undefined'?ambRows:[]).filter(function(r){return r.plate===m.plate})[0];return m.origin_location||(a&&a.location)||'غير محدد'}
 var KPI_CAT=[
@@ -7816,18 +7840,39 @@ async function kpiOpen(){
   kpiReadUrl();kpiBuild();if(!KPI_CAT.some(function(c){return c.k===kpiS.k}))kpiS.k='mv_req';
   $k('kSel').value=kpiS.k;kpiBtns();$k('kpiWall').style.display='flex';kpiFs(true);
   try{if(typeof ambRows==='undefined'||!ambRows.length)await loadAmbulances()}catch(e){}
-  kpiWriteUrl();kpiRender();clearInterval(kpiT);kpiT=setInterval(kpiRender,30000)}
+  if(kpiScreenMode)kpiWriteUrl();try{var rr=kpiRange(),mq=await supabaseClient.from('ambulance_movements').select('*').gte('t_sent',rr[0].toISOString()).lt('t_sent',rr[1].toISOString()).eq('cancelled',false);if(!mq.error)mvRows=mq.data||[]}catch(e){}kpiRender();clearInterval(kpiT);kpiT=setInterval(kpiRender,30000)}
 function kpiClose(){$k('kpiWall').style.display='none';clearInterval(kpiT);kpiFs(false)}
 function kpiFs(on){try{var w=$k('kpiWall');if(on&&!document.fullscreenElement&&w.requestFullscreen)w.requestFullscreen().catch(function(){});else if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(e){}}
 function kpiFsToggle(){kpiFs(!document.fullscreenElement)}
-function kpiPick(){kpiS.k=$k('kSel').value;kpiSave();kpiWriteUrl();kpiSelI=0;kpiFs(true);kpiRender()}
+function kpiPick(){kpiScreenMode=true;kpiS.k=$k('kSel').value;kpiSave();kpiWriteUrl();kpiSelI=0;kpiFs(true);kpiRender()}
 function kpiLine(c,x){if(c.s==='inc')return mvFmtT(x.start_time)+' · '+(x.facility||'—')+' · '+currentType(x);
   if(c.s==='local')return '🏥 '+(x.facility||'—')+' · '+(x.status||'—');
   if(c.s==='capacity')return '🏥 '+(x.facility||'—')+' · الإجمالي '+mvN(x.total_capacity||0)+' · المشغول '+mvN(x.current_count||0);
   if(c.s==='weather')return '🌦️ '+(x.facility||'—')+' · '+(x.weather_status||'لا توجد بيانات');
   return '🚑 '+(x.plate||'')+' · '+(x.from_facility||'—')+' ← '+(x.to_facility||'—')+' · '+mvFmtT(x.t_sent)}
 function kpiAvg(a){a=a.filter(function(v){return v!=null&&v>=0});return a.length?mvFmtDur(a.reduce(function(x,y){return x+y},0)/a.length):'—'}
+function kpiDashboard(){
+ var inc=((typeof data!=='undefined'&&data.incidents)||[]),fac=(typeof visibleFacilities==='function'?visibleFacilities():[]),active=inc.filter(function(x){return !x.end_time}),ready=fac.filter(function(f){return state(f)==='جاهزة'}),watch=fac.length-ready.length;
+ var mov=(typeof mvRows!=='undefined'?mvRows:[]),cap=(typeof capacityRows!=='undefined'?capacityRows:[]),beds=cap.filter(function(x){return x.resource_type==='إجمالي الأسرة'}),tot=beds.reduce(function(a,x){return a+Number(x.total_capacity||0)},0),occ=beds.reduce(function(a,x){return a+Number(x.current_count||0)},0),pct=tot?Math.round(occ/tot*100):0;
+ var pctReady=fac.length?Math.round(ready.length/fac.length*100):0;
+ var tiles=[['🚑','الحالات المنقولة',mvN(mov.length),'#ff9a42','mv_count'],['🛏️','معدل إشغال الأسرة',tot?pct+'٪':'—','#238cff','beds_available'],['🏥','نسبة الجاهزية العامة',fac.length?pctReady+'٪':'—','#08cdb2','fac_ready'],['🚨','البلاغات النشطة',mvN(active.length),'#f05268','inc_active'],['⏱️','متوسط زمن الاستجابة',respText,'#9867ed','mv_resp']];
+ var top=fac.map(function(f){return{name:f,score:state(f)==='جاهزة'?100:state(f)==='تحتاج متابعة'?65:35}}).sort(function(a,b){return b.score-a.score}).slice(0,5),mx=100;
+ var respText=kpiAvg(mov.map(function(m){return mvDurs(m).resp}))||'—';
+ var alerts=active.slice(0,3).map(function(x){return {t:(x.facility||'منشأة')+' · '+currentType(x),c:'#ff665f'}});if(!alerts.length)alerts=[{t:'لا توجد بلاغات نشطة مسجلة حالياً',c:'#16d6a4'}];
+ var weather=(typeof weatherRows!=='undefined'?weatherRows:[]),rain=weather.filter(function(x){return /غزير|heavy/i.test(x.weather_status||'')}).length;
+ var html='<div class="kTopline"><div class="kn"><b>📊 مؤشرات الأداء الرئيسية</b><span>متابعة شاملة لأداء المنشآت الصحية في تجمع جازان الصحي</span></div><button onclick="kpiShowOverview(false)" style="display:none"></button><button onclick="kpiCopyScreenLink()">🔗 رابط لوحة العرض</button></div>';
+ html+='<div class="kOverview">'+tiles.map(function(t){return '<button class="kTile" style="--kc:'+t[3]+';--glow:'+t[3]+'33" onclick="kpiOpenMetric(\''+t[4]+'\')"><span class="ki">'+t[0]+'</span><span class="kl">'+t[1]+'</span><strong>'+t[2]+'</strong><small>اضغط لعرض التفاصيل ←</small></button>'}).join('')+'</div>';
+ html+='<div class="kMid"><section class="kPanel"><h3>🏥 أداء المنشآت الصحية <span style="margin-right:auto;color:#8fbddd;font-size:12px">مستوى الجاهزية</span></h3><div class="kBars">'+top.map(function(x){return '<div class="kBar" onclick="kpiOpenMetric(\'fac_ready\')"><b>'+x.score+'٪</b><i style="height:'+x.score+'%"></i><span>'+escapeHtml(x.name)+'</span></div>'}).join('')+'</div></section>';
+ html+='<section class="kPanel"><h3>☀️ الحالة الحالية</h3><div class="kSide"><div style="text-align:center"><div style="font-size:42px">🌦️</div><b style="font-size:20px">'+(rain?'أمطار غزيرة':'متابعة الطقس')+'</b><div style="color:#9ec8e6;margin-top:6px">'+mvN(rain)+' منشأة متأثرة</div></div><div class="kRing" style="--pct:'+pctReady+'%"><b>'+pctReady+'٪</b></div></div><div style="text-align:center;color:#b7d9f2">جاهزية المنشآت</div></section></div>';
+ html+='<div class="kBottom"><section class="kPanel"><h3>👥 توزيع مؤشرات الجاهزية</h3><div class="kDonut" style="background:conic-gradient(#16d6a4 0 '+(fac.length?pctReady:0)+'%,#ffb52e '+(fac.length?pctReady:0)+'% '+(fac.length?Math.min(100,pctReady+Math.round(watch/fac.length*100)):100)+'%,#f05268 '+(fac.length?Math.min(100,pctReady+Math.round(watch/fac.length*100)):100)+'% 100%)"></div><div class="kLegend"><span>🟢 جاهزة</span><b>'+mvN(ready.length)+'</b></div><div class="kLegend"><span>🟠 تحتاج متابعة</span><b>'+mvN(watch)+'</b></div><div class="kLegend"><span>🔴 بلاغات نشطة</span><b>'+mvN(active.length)+'</b></div></section>';
+ html+='<section class="kPanel"><h3>🔔 أبرز الملاحظات والتنبيهات</h3>'+alerts.map(function(a){return '<div class="kAlert"><i class="kDot" style="background:'+a.c+'"></i>'+escapeHtml(a.t)+'</div>'}).join('')+'</section>';
+ html+='<section class="kPanel"><h3>⚖️ مؤشرات الأداء السريع</h3><div class="kQuick"><button onclick="kpiOpenMetric(\'fac_ready\')">🛡️<b>'+pctReady+'٪</b><span>الجاهزية العامة</span></button><button onclick="kpiOpenMetric(\'mv_resp\')">⏱️<b>—</b><span>زمن الاستجابة</span></button><button onclick="kpiOpenMetric(\'beds_available\')">🛏️<b>'+pct+'٪</b><span>معدل الإشغال</span></button><button onclick="kpiOpenMetric(\'mv_count\')">🚑<b>'+mvN(mov.length)+'</b><span>الحالات المنقولة</span></button></div></section></div>';
+ $k('kBody').innerHTML=html;var ku=$k('kUpd');if(ku)ku.textContent='آخر تحديث '+mvFmtT(new Date().toISOString());
+}
+function kpiShowOverview(write){kpiScreenMode=false;kpiS.k='mv_req';if(write){var u=new URL(location.href);u.searchParams.delete('kpi');u.searchParams.delete('display');history.replaceState({},'',u.toString())}kpiRender()}
+function kpiOpenMetric(k){kpiS.k=k;kpiScreenMode=true;$k('kSel').value=k;kpiSave();kpiWriteUrl();kpiRender()}
 async function kpiRender(){
+  if(!kpiScreenMode){kpiDashboard();return}
   var c=KPI_CAT.filter(function(x){return x.k===kpiS.k})[0],B=$k('kBody'),r=kpiRange(),rows=[];
   if(c.s==='inc')rows=((typeof data!=='undefined'&&data.incidents)||[]).filter(function(x){var t=new Date(x.start_time);return t>=r[0]&&t<r[1]});
   if(c.s==='mv'){var q=await supabaseClient.from('ambulance_movements').select('*').gte('t_sent',r[0].toISOString()).lt('t_sent',r[1].toISOString()).eq('cancelled',false);
