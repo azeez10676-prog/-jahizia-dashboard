@@ -1415,6 +1415,16 @@ body.dark .section:not(.dashboard-home)>.title,body.dark #ambulancePage>.title,b
 .section:not(.dashboard-home)>.subline{color:#5b6b7d!important}
 body.dark .section:not(.dashboard-home)>.subline{color:#9fb3c8!important}
 </style>
+<style id="v51-navy-text">
+#app>.app>.section:not(.dashboard-home){color:#0d4773!important}
+#app>.app>.section:not(.dashboard-home) .card,#app>.app>.section:not(.dashboard-home) .fac-head .name,#app>.app>.section:not(.dashboard-home) .weather-title,#app>.app>.section:not(.dashboard-home) .weather-current,#app>.app>.section:not(.dashboard-home) .weather-box{color:#0d4773}
+:root,body,body.dark{--text:#0d4773;--muted:#4f6b85;--card:#fff;--bg:#f4fbff;--line:#d7e6f0}
+body,body.dark{color:#0d4773!important}
+.section:not(.dashboard-home)>.title{color:#0d4773!important}
+.section:not(.dashboard-home)>.subline{color:#4f6b85!important}
+.command-hero,.reference-hero,.executive-header,.side-nav,#kpiWall{color:#fff}
+#kpiWall{color:#edf6ff}
+</style>
 </head>
 
 <body>
@@ -1480,7 +1490,6 @@ body.dark .section:not(.dashboard-home)>.subline{color:#9fb3c8!important}
   <button class="side-link" data-nav="audit" onclick="showSectionPage('auditPage','audit')"><span class="ico">▤</span><span>سجل التدقيق</span></button>
 
   <div class="side-spacer"></div>
-  <button class="side-link side-settings" onclick="toggleTheme()"><span class="ico">⚙</span><span>الإعدادات</span></button>
   <button class="side-link side-logout" onclick="logout()"><span class="ico">⇥</span><span>تسجيل الخروج</span></button>
 </aside>
 
@@ -2495,40 +2504,11 @@ const ESCALATION_TARGETS=[
 ===================================================== */
 
 function applySavedTheme(){
-
-  const saved =
-    localStorage.getItem("jahizia_theme");
-
-  if(saved==="dark"){
-
-    document.body.classList.add("dark");
-
-  }else{
-
-    document.body.classList.remove("dark");
-
-  }
-
-  updateThemeButton();
+  document.body.classList.remove("dark");
+  try{localStorage.removeItem("jahizia_theme")}catch(e){}
 }
 
-
-function toggleTheme(){
-
-  document.body.classList.toggle("dark");
-
-  const mode =
-    document.body.classList.contains("dark")
-      ? "dark"
-      : "light";
-
-  localStorage.setItem(
-    "jahizia_theme",
-    mode
-  );
-
-  updateThemeButton();
-}
+function toggleTheme(){ /* الوضع الليلي أُلغي: الواجهة نهارية دائماً */ }
 
 
 function updateThemeButton(){
