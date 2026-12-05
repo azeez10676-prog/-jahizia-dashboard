@@ -1176,6 +1176,7 @@ body{background:linear-gradient(180deg,#f4fbff 0%,#ffffff 48%,#f7fbfd 100%)!impo
     <h1>جاهزية المنشآت الصحية</h1>
 
     <p>تسجيل الدخول إلى نظام متابعة جاهزية المنشآت</p>
+    <p style="font-size:10px;opacity:.55;margin-top:-6px">النسخة 57</p>
 
     <div id="loginError" class="login-error"></div>
 
@@ -2178,7 +2179,7 @@ function unlockAudio(){
 document.addEventListener('visibilitychange',function(){
   if(document.hidden)return;
   try{if(audioContext&&audioContext.state!=='running')audioContext.resume()}catch(e){}
-  if(typeof currentUser!=='undefined'&&currentUser&&profile){loadData().then(function(ok){if(ok)render()}).catch(function(){})}
+  if(typeof currentUser!=='undefined'&&currentUser&&profile){loadData().then(function(ok){if(ok)render()}).catch(function(){});if(profile.role!=='admin')loadUpdateRequests()}
 });
 let jzFlashT=null;
 function jzAlertFlash(){
@@ -2745,25 +2746,28 @@ function jzAlarmAck(all){
 
 /* ===== تذكير المنشآت عند صدور طلب تحديث (الأسرة / الحالة المطرية) ===== */
 let jzReqShown=new Set();
-function jzReqNotice(type,req){
-  if(jzReqShown.has(req.id))return;
-  jzReqShown.add(req.id);
-  playNotificationSound(true);
-  const o=jzOverlayEl(),card=o.firstChild;
+function jzReqNotice(list){
+  const fresh=list.filter(function(x){return !jzReqShown.has(x.req.id)});
+  if(!fresh.length)return;
+  fresh.forEach(function(x){jzReqShown.add(x.req.id)});
+  const o=jzOverlayEl(),card=o.firstChild,one=fresh.length===1;
   card.className="jz-alert-card blue";
-  card.innerHTML='<div class="jz-alert-ico">'+requestIcon(type)+'</div><h3>طلب تحديث '+requestTypeLabel(type)+'</h3>'
-    +'<div class="jz-alert-body"><span>صدر طلب من عمليات تجمع جازان الصحي لتحديث بيانات منشأتك</span><small>'+fmtDate(req.created_at)+'</small></div>'
-    +'<div class="jz-alert-actions"><button type="button" class="jz-alert-ok" onclick="jzReqGo(\''+type+'\')">📝 تحديث الآن</button><button type="button" class="jz-alert-all" onclick="jzReqLater()">لاحقاً</button></div>';
+  card.innerHTML='<div class="jz-alert-ico">'+(one?requestIcon(fresh[0].type):'📣')+'</div><h3>'+(one?'طلب تحديث '+requestTypeLabel(fresh[0].type):'طلبات تحديث جديدة')+'</h3>'
+    +'<div class="jz-alert-body"><span>صدر طلب من عمليات تجمع جازان الصحي لتحديث بيانات منشأتك'+(one?'':':<br>'+fresh.map(function(x){return requestIcon(x.type)+' '+requestTypeLabel(x.type)}).join('<br>'))+'</span></div>'
+    +'<div class="jz-alert-actions" style="flex-direction:column">'+fresh.map(function(x){return '<button type="button" class="jz-alert-ok" onclick="jzReqGo(\''+x.type+'\')">📝 تحديث '+requestTypeLabel(x.type)+'</button>'}).join('')+'<button type="button" class="jz-alert-all" onclick="jzReqLater()">لاحقاً</button></div>';
   o.classList.add("on");
+  try{playNotificationSound(true);}catch(e){}
 }
 function jzReqLater(){const o=document.getElementById("jzAlertOverlay");if(o)o.classList.remove("on")}
 function jzReqGo(type){jzReqLater();if(type==="capacity")showCapacityPage();else showWeatherPage();}
 function jzCheckRequestNotice(){
   if(!profile||profile.role==="admin")return;
+  const pending=[];
   ["capacity","weather"].forEach(function(type){
     const req=activeUpdateRequests[type];
-    if(req&&!(updateRequestResponses[type]||[]).some(function(r){return r.facility===profile.facility}))jzReqNotice(type,req);
+    if(req&&!(updateRequestResponses[type]||[]).some(function(r){return r.facility===profile.facility}))pending.push({type:type,req:req});
   });
+  if(pending.length)jzReqNotice(pending);
 }
 async function loadUpdateRequests(){
   if(!profile) return;
@@ -2778,10 +2782,12 @@ async function loadUpdateRequests(){
     const {data:resp,error:respError}=await supabaseClient.from('update_request_responses').select('*').eq('request_id',req.id).order('updated_at',{ascending:false});
     if(!respError) updateRequestResponses[type]=resp||[];
   }
-  const cp=document.getElementById('capacityRequestPanel'); if(cp) cp.innerHTML=requestPanelHtml('capacity');
-  const wp=document.getElementById('weatherRequestPanel'); if(wp) wp.innerHTML=requestPanelHtml('weather');
-  renderWeatherPage();
-  jzCheckRequestNotice();
+  try{jzCheckRequestNotice();}catch(e){jzLog('Request notice:',e)}
+  try{
+    const cp=document.getElementById('capacityRequestPanel'); if(cp) cp.innerHTML=requestPanelHtml('capacity');
+    const wp=document.getElementById('weatherRequestPanel'); if(wp) wp.innerHTML=requestPanelHtml('weather');
+    renderWeatherPage();
+  }catch(e){jzLog('Request panels:',e)}
 }
 async function createUpdateRequest(type){
   if(!isCentralAdmin()){toast('❌ هذه الصلاحية متاحة لحساب عمليات تجمع جازان الصحي فقط');return;}
@@ -6411,7 +6417,7 @@ setInterval(
         render();
 
       window.__reqTick=(window.__reqTick||0)+1;
-      if(profile.role!=="admin" && window.__reqTick%3===0)
+      if(profile.role!=="admin" && window.__reqTick%2===0)
         loadUpdateRequests();
 
     }
