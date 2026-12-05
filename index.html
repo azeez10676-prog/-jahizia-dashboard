@@ -1144,6 +1144,23 @@ body{background:linear-gradient(180deg,#f4fbff 0%,#ffffff 48%,#f7fbfd 100%)!impo
 .amb-map-panel.amb-fs #ambPlaceMsg{position:absolute;z-index:1001;top:56px;left:50%;transform:translateX(-50%)}
 .amb-map-panel.amb-fs #ambNear{position:absolute;z-index:1001;left:12px;bottom:12px;width:min(390px,calc(100vw - 24px));max-height:46vh;overflow:auto;background:rgba(255,255,255,.97);color:#0d4773;border-radius:14px;padding:12px;box-shadow:0 10px 30px rgba(10,35,60,.28)}
 </style>
+<style id="jz-alert-style">
+#jzAlertOverlay{position:fixed;inset:0;z-index:20000;display:none;align-items:center;justify-content:center;background:rgba(6,25,45,.62);backdrop-filter:blur(2px);padding:16px}
+#jzAlertOverlay.on{display:flex}
+.jz-alert-card{background:#fff;color:#0d4773;border-radius:20px;padding:26px 24px 20px;width:min(440px,100%);text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4);border-top:8px solid #dc2626}
+.jz-alert-card.blue{border-top-color:#2563eb}
+.jz-alert-card.red{animation:jzPulse 1.2s ease-in-out infinite}
+@keyframes jzPulse{0%,100%{box-shadow:0 24px 60px rgba(0,0,0,.4),0 0 0 0 rgba(220,38,38,.55)}50%{box-shadow:0 24px 60px rgba(0,0,0,.4),0 0 0 14px rgba(220,38,38,0)}}
+.jz-alert-ico{font-size:46px;line-height:1}
+.jz-alert-card h3{margin:8px 0 12px;font-size:22px;color:#0d4773}
+.jz-alert-body{display:flex;flex-direction:column;gap:6px;background:#f1f7fc;border-radius:14px;padding:14px;margin-bottom:12px}
+.jz-alert-body b{font-size:20px}.jz-alert-body span{font-size:15px;font-weight:700}.jz-alert-body small{color:#5b7893}
+.jz-alert-more{font-size:13px;font-weight:800;color:#b45309;margin-bottom:10px}
+.jz-alert-mute{font-size:12px;color:#b91c1c;font-weight:700;margin-bottom:10px}
+.jz-alert-actions{display:flex;gap:10px}
+.jz-alert-actions button{flex:1;border:0;border-radius:12px;padding:14px 10px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit}
+.jz-alert-ok{background:#16834b;color:#fff}.jz-alert-all{background:#e2edf6;color:#0d4773}
+</style>
 </head>
 
 <body>
@@ -2145,7 +2162,7 @@ function unlockAudio(){
 
     }
 
-    if(audioContext.state==="suspended")
+    if(audioContext.state!=="running")
       audioContext.resume();
 
     audioUnlocked=true;
@@ -2157,13 +2174,33 @@ function unlockAudio(){
   }
 }
 
-function playNotificationSound(){
+['pointerdown','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,unlockAudio,{passive:true})});
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)return;
+  try{if(audioContext&&audioContext.state!=='running')audioContext.resume()}catch(e){}
+  if(typeof currentUser!=='undefined'&&currentUser&&profile){loadData().then(function(ok){if(ok)render()}).catch(function(){})}
+});
+let jzFlashT=null;
+function jzAlertFlash(){
+  const base=document.title.replace(/^🚨 بلاغ جديد — /,'');let n=0;clearInterval(jzFlashT);
+  jzFlashT=setInterval(function(){n++;document.title=(n%2?'🚨 بلاغ جديد — ':'')+base;if(n>=16){clearInterval(jzFlashT);document.title=base}},800);
+}
+function playNotificationSound(force){
 
-  if(!profile || profile.role!=="admin")
+  if(!force && (!profile || profile.role!=="admin"))
     return;
 
   if(!audioUnlocked)
     return;
+
+  if(audioContext && audioContext.state!=="running"){
+    try{
+      audioContext.resume().then(function(){
+        if(audioContext.state==="running")playNotificationSound(force);
+      }).catch(function(){});
+    }catch(e){}
+    return;
+  }
 
   try{
 
@@ -2492,7 +2529,7 @@ function addIncidentNotification(x){
   notifications=notifications.slice(0,20);
   unreadNotifications++;
   updateNotificationBadge();
-  playNotificationSound();
+  jzShowAlarm(item);
   toast(`🚨 بلاغ جديد • ${escapeHtml(item.facility)} • ${escapeHtml(item.type)}`);
 }
 
@@ -2500,8 +2537,10 @@ function showNotifications(){
 
   if(!profile || profile.role!=="admin") return;
 
+  unlockAudio();
   if(!notifications.length){
-    toast("🔔 لا توجد إشعارات جديدة");
+    playNotificationSound();
+    toast("🔔 لا توجد إشعارات جديدة — تم تشغيل نغمة اختبار الصوت");
     return;
   }
 
@@ -2536,7 +2575,13 @@ function startIncidentRealtime(){
       render();
       addIncidentNotification(x);
     })
-    .subscribe(status=>jzLog("Incident realtime:",status));
+    .subscribe(status=>{
+      jzLog("Incident realtime:",status);
+      if((status==="CHANNEL_ERROR"||status==="TIMED_OUT")&&profile&&profile.role==="admin"){
+        clearTimeout(window.__incRt);
+        window.__incRt=setTimeout(startIncidentRealtime,5000);
+      }
+    });
 }
 
 function stopIncidentRealtime(){
@@ -2657,6 +2702,69 @@ function requestPanelHtml(type){
   }).join(''):'';
   return `<div class="update-request-panel request-alert"><div class="update-request-head"><div><b>${requestIcon(type)} طلب تحديث ${requestTypeLabel(type)}</b><span>صدر من عمليات تجمع جازان الصحي • ${fmtDate(req.created_at)}</span></div><div class="update-request-actions">${adminActions}</div></div><div style="margin-top:8px"><span class="request-status ${isCentralAdmin()?'pending':(responded.has(profile?.facility)?'done':'pending')}">${isCentralAdmin()?`📊 ${count}/${total} منشأة استجابت`:(responded.has(profile?.facility)?'✅ تم تسجيل استجابتك':'🔔 مطلوب تحديث بيانات منشأتك')}</span></div>${rows?`<div class="request-responses">${rows}</div>`:''}</div>`;
 }
+/* ===== نافذة التنبيه المركزية (بلاغ جديد: صوت متكرر حتى الاستلام) ===== */
+let jzAlarmQueue=[],jzAlarmT=null;
+function jzOverlayEl(){
+  let o=document.getElementById("jzAlertOverlay");
+  if(!o){o=document.createElement("div");o.id="jzAlertOverlay";o.innerHTML='<div class="jz-alert-card" role="alertdialog" aria-live="assertive"></div>';document.body.appendChild(o);}
+  return o;
+}
+function jzAudioOn(){return !!(audioContext&&audioContext.state==="running")}
+function jzAlarmRender(){
+  const o=jzOverlayEl(),card=o.firstChild;
+  if(!jzAlarmQueue.length){
+    o.classList.remove("on");clearInterval(jzAlarmT);jzAlarmT=null;
+    clearInterval(jzFlashT);document.title=document.title.replace(/^🚨 بلاغ جديد — /,"");
+    return;
+  }
+  const x=jzAlarmQueue[0],more=jzAlarmQueue.length-1;
+  card.className="jz-alert-card red";
+  card.innerHTML='<div class="jz-alert-ico">🚨</div><h3>بلاغ جديد</h3>'
+    +'<div class="jz-alert-body"><b>'+escapeHtml(x.facility)+'</b><span>'+escapeHtml(x.type)+'</span><small>'+fmtDate(x.time)+'</small></div>'
+    +(more>0?'<div class="jz-alert-more">+ '+more+' بلاغ آخر بانتظار الاستلام</div>':'')
+    +'<div class="jz-alert-mute" style="'+(jzAudioOn()?'display:none':'')+'">🔇 الصوت متوقف في المتصفح — المس الشاشة لتفعيله</div>'
+    +'<div class="jz-alert-actions"><button type="button" class="jz-alert-ok" onclick="jzAlarmAck()">✅ استلام البلاغ</button>'
+    +(more>0?'<button type="button" class="jz-alert-all" onclick="jzAlarmAck(true)">استلام الكل</button>':'')+'</div>';
+  o.classList.add("on");
+}
+function jzShowAlarm(item){
+  jzAlarmQueue.unshift(item);
+  playNotificationSound();jzAlertFlash();jzAlarmRender();
+  if(!jzAlarmT)jzAlarmT=setInterval(function(){
+    if(!jzAlarmQueue.length)return;
+    playNotificationSound();
+    const m=document.querySelector("#jzAlertOverlay .jz-alert-mute");if(m)m.style.display=jzAudioOn()?"none":"";
+  },4000);
+}
+function jzAlarmAck(all){
+  const n=all?jzAlarmQueue.length:1;
+  if(all)jzAlarmQueue=[];else jzAlarmQueue.shift();
+  unreadNotifications=Math.max(0,unreadNotifications-n);updateNotificationBadge();
+  jzAlarmRender();
+}
+
+/* ===== تذكير المنشآت عند صدور طلب تحديث (الأسرة / الحالة المطرية) ===== */
+let jzReqShown=new Set();
+function jzReqNotice(type,req){
+  if(jzReqShown.has(req.id))return;
+  jzReqShown.add(req.id);
+  playNotificationSound(true);
+  const o=jzOverlayEl(),card=o.firstChild;
+  card.className="jz-alert-card blue";
+  card.innerHTML='<div class="jz-alert-ico">'+requestIcon(type)+'</div><h3>طلب تحديث '+requestTypeLabel(type)+'</h3>'
+    +'<div class="jz-alert-body"><span>صدر طلب من عمليات تجمع جازان الصحي لتحديث بيانات منشأتك</span><small>'+fmtDate(req.created_at)+'</small></div>'
+    +'<div class="jz-alert-actions"><button type="button" class="jz-alert-ok" onclick="jzReqGo(\''+type+'\')">📝 تحديث الآن</button><button type="button" class="jz-alert-all" onclick="jzReqLater()">لاحقاً</button></div>';
+  o.classList.add("on");
+}
+function jzReqLater(){const o=document.getElementById("jzAlertOverlay");if(o)o.classList.remove("on")}
+function jzReqGo(type){jzReqLater();if(type==="capacity")showCapacityPage();else showWeatherPage();}
+function jzCheckRequestNotice(){
+  if(!profile||profile.role==="admin")return;
+  ["capacity","weather"].forEach(function(type){
+    const req=activeUpdateRequests[type];
+    if(req&&!(updateRequestResponses[type]||[]).some(function(r){return r.facility===profile.facility}))jzReqNotice(type,req);
+  });
+}
 async function loadUpdateRequests(){
   if(!profile) return;
   const {data:requests,error}=await supabaseClient.from('update_requests').select('*').order('created_at',{ascending:false});
@@ -2673,6 +2781,7 @@ async function loadUpdateRequests(){
   const cp=document.getElementById('capacityRequestPanel'); if(cp) cp.innerHTML=requestPanelHtml('capacity');
   const wp=document.getElementById('weatherRequestPanel'); if(wp) wp.innerHTML=requestPanelHtml('weather');
   renderWeatherPage();
+  jzCheckRequestNotice();
 }
 async function createUpdateRequest(type){
   if(!isCentralAdmin()){toast('❌ هذه الصلاحية متاحة لحساب عمليات تجمع جازان الصحي فقط');return;}
@@ -6300,6 +6409,10 @@ setInterval(
 
       if(success)
         render();
+
+      window.__reqTick=(window.__reqTick||0)+1;
+      if(profile.role!=="admin" && window.__reqTick%3===0)
+        loadUpdateRequests();
 
     }
 
