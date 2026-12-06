@@ -1161,6 +1161,40 @@ body{background:linear-gradient(180deg,#f4fbff 0%,#ffffff 48%,#f7fbfd 100%)!impo
 .jz-alert-actions button{flex:1;border:0;border-radius:12px;padding:14px 10px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit}
 .jz-alert-ok{background:#16834b;color:#fff}.jz-alert-all{background:#e2edf6;color:#0d4773}
 </style>
+<style id="jz-home-consistent">
+/* v58: الصفحة الرئيسية بخلفية داكنة موحدة بدل الإطار الداكن على صفحة فاتحة */
+body:has(#app:not([style*="display: none"]) .dashboard-home:not([style*="display: none"])){background:linear-gradient(180deg,#0a2a49 0,#041529 100%) fixed!important}
+.dashboard-home{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;--card:#0f3253;--bg:#071f38;--line:rgba(255,255,255,.14);--text:#eaf3fa;--muted:#a9c9df}
+.dashboard-home .exec-stat{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:none!important;color:#eaf3fa!important}
+.dashboard-home .exec-stat *{color:#eaf3fa}
+.dashboard-home .exec-stat small,.dashboard-home .exec-stat span{color:#a9c9df!important}
+.dashboard-home .total-stat b,.dashboard-home .total-stat strong{color:#fff!important}
+.dashboard-home .ready-stat b,.dashboard-home .ready-stat strong{color:#34e0a1!important}
+.dashboard-home .incident-stat b,.dashboard-home .incident-stat strong{color:#ff7a8a!important}
+.dashboard-home .exec-icon{background:rgba(255,255,255,.12)!important}
+.dashboard-home .capacity-ring i{background:#0f3253!important}
+.dashboard-home .capacity-ring{background:conic-gradient(#25c28a var(--p),rgba(255,255,255,.16) 0)!important}
+.dashboard-home .capacity-hero>b,.dashboard-home .capacity-ring strong{color:#fff!important}
+.dashboard-home .capacity-hero>span{color:#a9c9df!important}
+</style>
+<style id="jz-fill-screen">
+/* v59: تخطيط يملأ الشاشة بدون فراغات جانبية أو سفلية */
+#app>.app,.app{max-width:none!important;width:auto!important;margin-left:0!important}
+@media(min-width:900px){
+  .section>#facilities{grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr))!important}
+}
+@media(min-width:1100px) and (min-height:680px){
+  .dashboard-home{min-height:calc(100vh - 112px)!important}
+  .dashboard-home .professional-home-grid{min-height:calc(100vh - var(--home-top,332px));grid-template-rows:minmax(285px,1.7fr) minmax(200px,1fr)!important}
+  .dashboard-home .pro-panel{height:auto!important;min-height:200px!important}
+  .dashboard-home .pro-map{display:flex!important;flex-direction:column;min-height:285px!important}
+  .dashboard-home .pro-map>:not(.pro-panel-head){flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+  .dashboard-home .pro-map .jz-map-card{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;margin:0!important}
+  .dashboard-home .pro-map .jz-map,.dashboard-home .pro-map #jz-home,.dashboard-home #jz-home{flex:1 1 auto;height:auto!important;min-height:215px!important;max-height:none!important}
+  .amb-map-panel:not(.amb-fs) #ambLeaf.amb-leaf{height:clamp(480px,calc(100vh - 330px),980px)!important}
+  #app>.app,.app{padding-bottom:18px!important;min-height:0!important}
+}
+</style>
 </head>
 
 <body>
@@ -1176,7 +1210,7 @@ body{background:linear-gradient(180deg,#f4fbff 0%,#ffffff 48%,#f7fbfd 100%)!impo
     <h1>جاهزية المنشآت الصحية</h1>
 
     <p>تسجيل الدخول إلى نظام متابعة جاهزية المنشآت</p>
-    <p style="font-size:10px;opacity:.55;margin-top:-6px">النسخة 57</p>
+    <p style="font-size:10px;opacity:.55;margin-top:-6px">النسخة 59</p>
 
     <div id="loginError" class="login-error"></div>
 
@@ -6603,7 +6637,7 @@ function renderAmbLocs(){
 }
 function ambInit(){
   if(ambMap||typeof L==='undefined')return;
-  ambMap=L.map('ambLeaf',{scrollWheelZoom:true}).setView([17.08,42.66],8);ambMap.fitBounds([[16.35,41.98],[17.86,43.34]],{padding:[18,18]});
+  ambMap=L.map('ambLeaf',{scrollWheelZoom:true}).setView([17.08,42.66],8);try{new ResizeObserver(function(){ambMap.invalidateSize()}).observe(document.getElementById('ambLeaf'))}catch(e){}ambMap.fitBounds([[16.35,41.98],[17.86,43.34]],{padding:[18,18]});
   const bs=jzBase(ambMap);ambLyH=L.layerGroup().addTo(ambMap);ambLyC=L.layerGroup().addTo(ambMap);ambLyA=L.layerGroup().addTo(ambMap);ambLayer=L.layerGroup().addTo(ambMap);
   L.control.layers(bs,{'🏥 المنشآت':ambLyH,'📍 المراكز':ambLyC,'🚑 سيارات الإسعاف':ambLyA},{collapsed:true}).addTo(ambMap);
   ambMap.on('click',e=>{if(ambPlace){const n=ambPlace;ambPlace=null;ambSavePos(n,e.latlng.lat,e.latlng.lng);return}ambInc={lat:e.latlng.lat,lng:e.latlng.lng};renderAmbMap()});
@@ -6731,6 +6765,7 @@ function jzInst(m){
   if(!JZ[m]||JZ[m].el!==el){
     if(JZ[m]&&JZ[m].map)try{JZ[m].map.remove()}catch(e){}
     const map=L.map(el,{scrollWheelZoom:true}).setView([17.08,42.66],8);
+    try{new ResizeObserver(function(){map.invalidateSize()}).observe(el)}catch(e){}
     const bs=jzBase(map),lyC=L.layerGroup(),lyA=L.layerGroup();
     JZ[m]={el,map,layer:L.layerGroup().addTo(map),lyC,lyA,fit:false};
     L.control.layers(bs,{'📍 المراكز':lyC,'🚑 سيارات الإسعاف':lyA},{collapsed:true}).addTo(map);
