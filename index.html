@@ -1195,6 +1195,28 @@ body:has(#app:not([style*="display: none"]) .dashboard-home:not([style*="display
   #app>.app,.app{padding-bottom:18px!important;min-height:0!important}
 }
 </style>
+<style id="jz-home-hero">
+/* v60: ترتيب ترويسة الصفحة الرئيسية + خلفية داكنة ثابتة */
+body.on-home{background:linear-gradient(180deg,#0a2a49 0,#041529 100%) fixed!important}
+.dashboard-home .command-hero.reference-hero{min-height:0!important;padding:0!important;border-radius:20px!important}
+.dashboard-home .command-hero-content{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:24px!important;padding:16px 28px!important;min-height:0!important}
+.dashboard-home .command-copy{display:flex!important;flex-direction:row!important;align-items:center!important;gap:22px!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important}
+.dashboard-home .jazan-hero-logo{order:1!important;flex:0 0 auto!important;width:78px!important;height:78px!important;border-radius:18px!important;background:#fff!important;padding:8px!important;display:grid!important;place-items:center!important;margin:0!important;position:relative!important;overflow:hidden!important;box-shadow:0 6px 18px rgba(0,0,0,.25)!important}
+.dashboard-home .jazan-hero-logo img{width:100%!important;height:100%!important;object-fit:contain!important}
+.dashboard-home .hero-title-stack{order:2!important;display:flex!important;flex-direction:column!important;gap:4px!important;margin:0!important;text-align:right!important}
+.dashboard-home .hero-title-stack h2{font-size:34px!important;font-weight:900!important;line-height:1.15!important;margin:0!important;color:#fff!important}
+.dashboard-home .hero-cluster-name{font-size:16px!important;color:#9fd0ee!important;margin:0!important}
+.dashboard-home .hero-identity-divider:not(.hero-clock-divider){order:3!important;display:block!important;width:1px!important;height:50px!important;background:rgba(255,255,255,.22)!important;margin:0 6px!important}
+.dashboard-home .hero-clock-divider{display:none!important}
+.dashboard-home .blue-header-identity{order:4!important;display:flex!important;flex-direction:column!important;gap:4px!important;margin:0!important;text-align:right!important}
+.dashboard-home .identity-label{font-size:12px!important;color:#9fd0ee!important}
+.dashboard-home .identity-name{font-size:19px!important;font-weight:800!important;color:#fff!important}
+.dashboard-home .header-datetime{order:5!important;margin:0!important;margin-right:auto!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:2px!important;text-align:left!important}
+.dashboard-home .header-live-status{order:6!important;margin:0!important}
+.dashboard-home .hero-scenery,.dashboard-home .hero-ornament{display:none!important}
+.dashboard-home .blue-header-actions{flex:0 0 auto!important;margin:0!important}
+@media(max-width:900px){.dashboard-home .command-copy{flex-wrap:wrap!important;gap:12px!important}.dashboard-home .hero-title-stack h2{font-size:24px!important}.dashboard-home .jazan-hero-logo{width:58px!important;height:58px!important}.dashboard-home .header-datetime{margin-right:0!important;align-items:flex-start!important}}
+</style>
 </head>
 
 <body>
@@ -1210,7 +1232,7 @@ body:has(#app:not([style*="display: none"]) .dashboard-home:not([style*="display
     <h1>جاهزية المنشآت الصحية</h1>
 
     <p>تسجيل الدخول إلى نظام متابعة جاهزية المنشآت</p>
-    <p style="font-size:10px;opacity:.55;margin-top:-6px">النسخة 59</p>
+    <p style="font-size:10px;opacity:.55;margin-top:-6px">النسخة 60</p>
 
     <div id="loginError" class="login-error"></div>
 
@@ -6691,11 +6713,7 @@ let JZ_FAC={},JZ={};
 const JZ_DEF={"شفا 1":"مستشفى الملك فهد المركزي","شفا 2":"مستشفى الأمير محمد بن ناصر","شفا 3":"مستشفى جازان العام","شفا 4":"مستشفى أبوعريش العام","شفا 5":"مستشفى العارضة العام","شفا 6":"مستشفى فيفا العام","شفا 7":"مستشفى صبيا العام","شفا 8":"مستشفى بيش العام","شفا 9":"مستشفى الدرب العام","شفا 10":"مستشفى صامطة العام","شفا 11":"مستشفى الطوال العام","شفا 12":"مستشفى الموسم العام","شفا 13":"مستشفى فرسان العام","شفا 14":"مستشفى أحد المسارحة العام","شفا 15":"مستشفى الحرث العام","شفا 16":"مستشفى بني مالك العام","شفا 17":"مستشفى ضمد العام","شفا 18":"مستشفى الريث العام","شفا 19":"مستشفى العيدابي العام","شفا 20":"مستشفى جازان التخصصي","شفا 21":"مستشفى إرادة والصحة النفسية"};
 try{JZ_FAC=Object.assign({},JZ_DEF,JSON.parse(localStorage.getItem('jz_fac_map')||'{}'))}catch(e){JZ_FAC={...JZ_DEF}}
 const JZ_M={
- home:{host:()=>document.getElementById('homeMapContent'),t:'خريطة الجاهزية',leg:'🟢 جاهزة · 🟠 تحتاج متابعة · 🔴 متابعة عالية'},
- fac:{host:()=>document.getElementById('facilities'),t:'خريطة المنشآت',leg:'🟢 جاهزة · 🟠 تحتاج متابعة · 🔴 متابعة عالية · الحلقة = بلاغ مفتوح'},
- inc:{host:()=>document.getElementById('openIncidents'),t:'خريطة البلاغات النشطة',leg:'🟠 بلاغ يحتاج متابعة · 🔴 متابعة عالية'},
- weather:{host:()=>document.getElementById('weatherPageContent'),t:'خريطة الحالة المطرية',leg:'☀️ لا توجد · 🌦️ خفيفة · 🌧️ متوسطة · ⛈️ غزيرة'},
- cap:{host:()=>document.getElementById('capacityContent'),t:'خريطة الطاقة الاستيعابية (الطوارئ)',leg:'🟢 جاهزية جيدة · 🟠 تحتاج متابعة · 🔴 متابعة عالية · ⚪ لم يُحدَّث'}
+ home:{host:()=>document.getElementById('homeMapContent'),t:'خريطة الجاهزية',leg:'🟢 جاهزة · 🟠 تحتاج متابعة · 🔴 متابعة عالية'}
 };
 function jzAdmin(){return typeof profile!=='undefined'&&profile&&profile.role==='admin'}
 function jzPos(f){const h=AMB_HOSP.find(x=>x.name===JZ_FAC[f]);return h?[h.lat,h.lng]:null}
@@ -6818,7 +6836,7 @@ function jzRefresh(){
 </div>
 <script id="movements-v42-js">
 var mvDay=new Date();mvDay.setHours(0,0,0,0);
-var MV_CASE_TYPES=['RCC','قلب','CT','مرضية','أشعة تداخلية','مناظير','منزلية','غسيل كلى'];
+var MV_CASE_TYPES=['RCC','مرضية','غسيل كلى','منزلية','CT','أشعة تداخلية'];
 var mvRows=[],mvLive=false,mvDayIds=new Set(),mvRt=null,mvRtTimer=null,mvSel={from:'',to:'',plate:''},mvInit=false,mvTickT=null,mvBusy=false;
 var MV_F=[
  {k:'t_sent',l:'إرسال البلاغ'},{k:'t_received',l:'استلام البلاغ'},{k:'t_arrive_req',l:'الوصول للطالبة'},
@@ -7177,12 +7195,12 @@ function kpiDashboard(){
  var pctReady=fac.length?Math.round(ready.length/fac.length*100):0;
  var respText=kpiAvg(mov.map(function(m){return mvDurs(m).resp}))||'—';
  var tiles=[['🚑','الحالات المنقولة',mvN(mov.length),'#ff9a42','mv_domain'],['🛏️','معدل إشغال الأسرة',tot?pct+'٪':'—','#238cff','capacity_domain'],['🏥','نسبة الجاهزية العامة',fac.length?pctReady+'٪':'—','#08cdb2','ready_domain'],['🚨','البلاغات النشطة',mvN(active.length),'#f05268','inc_domain'],['⏱️','متوسط زمن الاستجابة',respText,'#9867ed','mv_domain']];
- var top=fac.map(function(f){return{name:f,score:state(f)==='جاهزة'?100:state(f)==='تحتاج متابعة'?65:35}}).sort(function(a,b){return a.score-b.score}).slice(0,5),mx=100;
+ var reqCnt={};mov.forEach(function(m){var f=m.from_facility||'غير محدد';reqCnt[f]=(reqCnt[f]||0)+1});var top=Object.keys(reqCnt).map(function(f){return{name:f,n:reqCnt[f]}}).sort(function(a,b){return b.n-a.n}).slice(0,5),mx=top.length?top[0].n:1;
  var alerts=active.slice(0,3).map(function(x){return {t:(x.facility||'منشأة')+' · '+currentType(x),c:'#ff665f'}});if(!alerts.length)alerts=[{t:'لا توجد بلاغات نشطة مسجلة حالياً',c:'#16d6a4'}];
  var weather=(typeof weatherRows!=='undefined'?weatherRows:[]),rain=weather.filter(function(x){return /غزير|heavy/i.test(x.weather_status||'')}).length;
  var html='<div class="kTopline"><div class="kn"><b>📊 مؤشرات الأداء الرئيسية</b><span>متابعة شاملة لأداء المنشآت الصحية في تجمع جازان الصحي</span></div><button onclick="kpiCopyScreenLink()">🔗 رابط لوحة العرض</button></div>';
  html+='<div class="kOverview">'+tiles.map(function(t){return '<button class="kTile" style="--kc:'+t[3]+';--glow:'+t[3]+'33" onclick="kpiOpenMetric(\''+t[4]+'\')"><span class="ki">'+t[0]+'</span><span class="kl">'+t[1]+'</span><strong>'+t[2]+'</strong><small>اضغط لعرض التفاصيل ←</small></button>'}).join('')+'</div>';
- html+='<div class="kMid"><section class="kPanel"><h3>🏥 المنشآت الأحوج للمتابعة <span style="margin-right:auto;color:#8fbddd;font-size:12px">مستوى الجاهزية</span></h3><div class="kBars">'+top.map(function(x){return '<div class="kBar" onclick="kpiOpenMetric(\'ready_domain\')"><b>'+x.score+'٪</b><i style="height:'+x.score+'%"></i><span>'+escapeHtml(x.name)+'</span></div>'}).join('')+'</div></section>';
+ html+='<div class="kMid"><section class="kPanel"><h3>🏥 المنشآت الأكثر طلباً للحالات <span style="margin-right:auto;color:#8fbddd;font-size:12px">عدد الحالات المنقولة</span></h3><div class="kBars">'+(top.length?top.map(function(x){return '<div class="kBar" onclick="kpiOpenMetric(\'mv_domain\')"><b>'+mvN(x.n)+'</b><i style="height:'+Math.max(8,Math.round(x.n/mx*100))+'%"></i><span>'+escapeHtml(x.name)+'</span></div>'}).join(''):'<div style="color:#9ec8e6;padding:20px">لا توجد حالات منقولة في الفترة المختارة</div>')+'</div></section>';
  html+='<section class="kPanel"><h3>☀️ الحالة الحالية</h3><div class="kSide"><div style="text-align:center"><div style="font-size:42px">🌦️</div><b style="font-size:20px">'+(rain?'أمطار غزيرة':'متابعة الطقس')+'</b><div style="color:#9ec8e6;margin-top:6px">'+mvN(rain)+' منشأة متأثرة</div></div><div class="kRing" style="--pct:'+pctReady+'%"><b>'+pctReady+'٪</b></div></div><div style="text-align:center;color:#b7d9f2">جاهزية المنشآت</div></section></div>';
  html+='<div class="kBottom"><section class="kPanel"><h3>👥 توزيع مؤشرات الجاهزية</h3><div class="kDonut" style="background:conic-gradient(#16d6a4 0 '+(fac.length?pctReady:0)+'%,#ffb52e '+(fac.length?pctReady:0)+'% 100%)"></div><div class="kLegend"><span>🟢 جاهزة</span><b>'+mvN(ready.length)+'</b></div><div class="kLegend"><span>🟠 تحتاج متابعة</span><b>'+mvN(watch)+'</b></div><div class="kLegend"><span>🚨 بلاغات نشطة</span><b>'+mvN(active.length)+'</b></div></section>';
  html+='<section class="kPanel"><h3>🔔 أبرز الملاحظات والتنبيهات</h3>'+alerts.map(function(a){return '<div class="kAlert"><i class="kDot" style="background:'+a.c+'"></i>'+escapeHtml(a.t)+'</div>'}).join('')+'</section>';
@@ -7277,5 +7295,15 @@ function kpiDet(c,tot){var a=kpiArr[kpiSelI];if(!a)return;c=c||KPI_CAT.filter(fu
 function kpiRow(i){kpiSelI=i;var rs=document.querySelectorAll('#kList .kr');rs.forEach(function(e,j){e.classList.toggle('sel',j===i)});kpiDet()}
 </script>
 
+<script>
+(function(){
+  function sync(){var h=document.querySelector('.dashboard-home'),a=document.getElementById('app');
+    var on=!!(h&&a&&getComputedStyle(a).display!=='none'&&getComputedStyle(h).display!=='none');
+    document.body.classList.toggle('on-home',on);}
+  var a=document.getElementById('app'),h=document.querySelector('.dashboard-home');
+  try{var mo=new MutationObserver(sync);if(a)mo.observe(a,{attributes:true,attributeFilter:['style']});if(h)mo.observe(h,{attributes:true,attributeFilter:['style']});}catch(e){}
+  sync();setInterval(sync,2000);
+})();
+</script>
 </body>
 </html>
