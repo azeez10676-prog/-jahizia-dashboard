@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="jz-version" content="66">
+<meta name="jz-version" content="67">
 <title>جاهزية المنشآت الصحية</title>
 
 <script>function jzLog(){if(window.JZ_DEBUG)console.log.apply(console,arguments)}</script>
@@ -1249,6 +1249,19 @@ body.on-home{background:linear-gradient(180deg,#0a2a49 0,#041529 100%) fixed!imp
 #jzUpdateBar.on{display:flex}
 #jzUpdateBar button{border:0;background:#fff;color:#0d4773;border-radius:99px;padding:8px 16px;font-weight:900;cursor:pointer;font-family:inherit}
 </style>
+<style id="jz-rally-style">
+.amb-rl{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.amb-rl b{font-size:15px}.amb-rl small{color:var(--muted)}
+.amb-mini{border:1px solid #0d4773;background:#fff;color:#0d4773;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
+.amb-mini.pri{background:#0d4773;color:#fff}.amb-mini.red{border-color:#dc2626;color:#dc2626}.amb-mini.grn{border-color:#16834b;color:#16834b}
+.amb-sec{margin:10px 0 4px;font-weight:900;font-size:13px;color:#0d4773}
+.amb-hosp{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed #d6e3ee;font-size:13px}
+.amb-rally{background:#fff6e5;border:2px solid #f0c879;border-radius:14px;padding:10px;margin:10px 0}
+.amb-rally .cnt{font-size:20px;font-weight:900;color:#8a5200}
+.amb-tbl .ok{color:#16834b;font-weight:900}.amb-tbl .way{color:#b45309;font-weight:800}
+.amb-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:6px}
+.amb-map-panel.amb-fs #ambNear{max-height:64vh!important;width:min(430px,calc(100vw - 24px))!important}
+</style>
 </head>
 
 <body>
@@ -1264,7 +1277,7 @@ body.on-home{background:linear-gradient(180deg,#0a2a49 0,#041529 100%) fixed!imp
     <h1>جاهزية المنشآت الصحية</h1>
 
     <p>تسجيل الدخول إلى نظام متابعة جاهزية المنشآت</p>
-    <p style="font-size:10px;opacity:.55;margin-top:-6px">النسخة 66</p>
+    <p style="font-size:10px;opacity:.55;margin-top:-6px">النسخة 67</p>
 
     <div id="loginError" class="login-error"></div>
 
@@ -6698,9 +6711,35 @@ function ambInit(){
   ambMap=L.map('ambLeaf',{scrollWheelZoom:true}).setView([17.08,42.66],8);try{new ResizeObserver(function(){ambMap.invalidateSize()}).observe(document.getElementById('ambLeaf'))}catch(e){}ambMap.fitBounds([[16.35,41.98],[17.86,43.34]],{padding:[18,18]});
   const bs=jzBase(ambMap);ambLyH=L.layerGroup().addTo(ambMap);ambLyC=L.layerGroup().addTo(ambMap);ambLyA=L.layerGroup().addTo(ambMap);ambLayer=L.layerGroup().addTo(ambMap);
   L.control.layers(bs,{'🏥 المنشآت':ambLyH,'📍 المراكز':ambLyC,'🚑 سيارات الإسعاف':ambLyA},{collapsed:true}).addTo(ambMap);
-  ambMap.on('click',e=>{if(ambPlace){const n=ambPlace;ambPlace=null;ambSavePos(n,e.latlng.lat,e.latlng.lng);return}ambInc={lat:e.latlng.lat,lng:e.latlng.lng};renderAmbMap()});
+  ambMap.on('click',e=>{if(ambPlace){const n=ambPlace;ambPlace=null;ambSavePos(n,e.latlng.lat,e.latlng.lng);return}if(ambRallyActive()&&!ambMoveMode){toast('📍 توجد نقطة تجمع نشطة: استخدم «نقل النقطة» أو «إنهاء» أولاً');return}
+    if(ambMoveMode){ambMoveMode=false;Object.keys(ambRally.assigned).forEach(function(p){ambRally.assigned[p].arrived=false;ambRally.assigned[p].arrT=null})}
+    ambInc={lat:e.latlng.lat,lng:e.latlng.lng,ts:Date.now()};ambRallySave();renderAmbMap()});
 }
 function ambKm(a,b){const R=6371,d=Math.PI/180,x=(b.lat-a.lat)*d,y=(b.lng-a.lng)*d,q=Math.sin(x/2)**2+Math.cos(a.lat*d)*Math.cos(b.lat*d)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
+/* ===== نقطة الحدث / التجمع: إسناد السيارات ومتابعة المسافة المتبقية والوصول ===== */
+let ambRally={assigned:{}},ambMoveMode=false;
+try{const _r=JSON.parse(localStorage.getItem('jz_rally')||'null');
+  if(_r&&_r.inc&&Date.now()-(_r.inc.ts||0)<43200000){ambInc=_r.inc;ambRally.assigned=_r.assigned||{}}}catch(e){}
+function ambRallyActive(){return Object.keys(ambRally.assigned).length>0}
+function ambRallySave(){try{if(ambInc)localStorage.setItem('jz_rally',JSON.stringify({inc:ambInc,assigned:ambRally.assigned}));else localStorage.removeItem('jz_rally')}catch(e){}}
+function ambRallyAuto(){
+  /* وصول تلقائي: فقط إذا تحرّك موقع السيارة بعد الإسناد وصار ضمن 150 م من النقطة (يفيد عند ربط التتبع الحي). مواقع التمركز الثابتة لا تُحتسب وصولاً */
+  if(!ambInc)return;let ch=false;
+  Object.keys(ambRally.assigned).forEach(function(p){const a=ambRally.assigned[p],r=ambRows.find(function(x){return x.plate===p});
+    if(!a.arrived&&r&&r.lat!=null&&a.p0&&ambKm({lat:a.p0[0],lng:a.p0[1]},r)>0.05&&ambKm(ambInc,r)<=0.15){a.arrived=true;a.arrT=new Date().toISOString();ch=true}});
+  if(ch)ambRallySave();
+}
+function ambRallyPos(p){const r=ambRows.find(function(x){return x.plate===p});return r&&r.lat!=null?[r.lat,r.lng]:null}
+function ambRallyAssign(p){if(!ambInc||ambRally.assigned[p])return;ambRally.assigned[p]={t:new Date().toISOString(),arrived:false,arrT:null,p0:ambRallyPos(p)};ambRallySave();renderAmbMap()}
+function ambRallyAssignN(n){ambNearest(n).forEach(function(x){ambRally.assigned[x.r.plate]={t:new Date().toISOString(),arrived:false,arrT:null,p0:[x.r.lat,x.r.lng]}});ambRallySave();renderAmbMap()}
+function ambRallyArrive(p){const a=ambRally.assigned[p];if(!a)return;a.arrived=true;a.arrT=new Date().toISOString();ambRallySave();renderAmbMap()}
+function ambRallyRemove(p){delete ambRally.assigned[p];ambRallySave();renderAmbMap()}
+function ambRallyMove(){ambMoveMode=true;toast('📍 اضغط على الخريطة لتحديد الموقع الجديد للنقطة');renderAmbNear()}
+function ambRallyEnd(){
+  if(ambRallyActive()&&!confirm('إنهاء نقطة التجمع وإلغاء إسناد '+Object.keys(ambRally.assigned).length+' سيارة؟'))return;
+  ambRally={assigned:{}};ambInc=null;ambMoveMode=false;ambRallySave();renderAmbMap();
+}
+
 let ambBusy=new Set(),ambBusyT=null;
 async function ambLoadBusy(){
   if(!jzIsAdmin())return;
@@ -6711,7 +6750,7 @@ async function ambLoadBusy(){
     ambBusy=n;if(ch&&ambInc&&ambMap)renderAmbMap();
   }catch(e){}
 }
-function ambNearest(){return ambInc?ambRows.filter(r=>r.status==='جاهزة'&&r.lat!=null&&!ambBusy.has(r.plate)).map(r=>({r,d:ambKm(ambInc,r)})).sort((a,b)=>a.d-b.d).slice(0,5):[]}
+function ambNearest(n){return ambInc?ambRows.filter(r=>r.status==='جاهزة'&&r.lat!=null&&!ambBusy.has(r.plate)&&!ambRally.assigned[r.plate]).map(r=>({r,d:ambKm(ambInc,r)})).sort((a,b)=>a.d-b.d).slice(0,n||10):[]}
 function ambToggleFs(force){
   const p=document.querySelector('.amb-map-panel');if(!p)return;
   const on=typeof force==='boolean'?force:!p.classList.contains('amb-fs');
@@ -6723,18 +6762,50 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')ambToggleFs(
 function renderAmbMap(){
   const el=document.getElementById('ambLeaf');ambInit();
   if(!ambMap){el.innerHTML='<div style="padding:20px;color:var(--muted)">تعذر تحميل الخريطة (تحقق من الاتصال بالإنترنت).</div>';renderAmbNear();return}
-  ambLayer.clearLayers();jzFillAmb(ambLyH,ambLyC,ambLyA);
-  if(ambInc){L.marker([ambInc.lat,ambInc.lng],{icon:jzIcon('🚨','#dc2626',34)}).addTo(ambLayer);
-    ambNearest().forEach(x=>L.polyline([[ambInc.lat,ambInc.lng],[x.r.lat,x.r.lng]],{color:'#2563eb',weight:2,dashArray:'5 5'}).addTo(ambLayer))}
-  setTimeout(()=>ambMap.invalidateSize(),150);renderAmbNear();
+  ambLayer.clearLayers();jzFillAmb(ambLyH,ambLyC,ambLyA);ambRallyAuto();
+  if(ambInc){
+    const P=[ambInc.lat,ambInc.lng],asg=Object.keys(ambRally.assigned),arr=asg.filter(function(p){return ambRally.assigned[p].arrived}).length;
+    L.circle(P,{radius:150,color:'#dc2626',weight:1,fillColor:'#dc2626',fillOpacity:.08}).addTo(ambLayer);
+    const mk=L.marker(P,{icon:jzIcon(asg.length?'📍':'🚨','#dc2626',36)}).addTo(ambLayer);
+    if(asg.length)mk.bindTooltip('نقطة التجمع — وصل '+arr+' من '+asg.length,{permanent:true,direction:'top',offset:[0,-16]});
+    ambNearest().forEach(function(x){L.polyline([P,[x.r.lat,x.r.lng]],{color:'#2563eb',weight:2,dashArray:'5 5'}).addTo(ambLayer)});
+    asg.forEach(function(p){const r=ambRows.find(function(x){return x.plate===p}),a=ambRally.assigned[p];
+      if(r&&r.lat!=null)L.polyline([P,[r.lat,r.lng]],{color:a.arrived?'#16834b':'#d97706',weight:3}).addTo(ambLayer)});
+    AMB_HOSP.map(function(h){return {h:h,d:ambKm(ambInc,{lat:h.lat,lng:h.lng})}}).sort(function(a,b){return a.d-b.d}).slice(0,2).forEach(function(x){
+      L.polyline([P,[x.h.lat,x.h.lng]],{color:'#7c3aed',weight:2,dashArray:'2 6'}).addTo(ambLayer)});
+  }
+  setTimeout(function(){ambMap.invalidateSize()},150);renderAmbNear();
 }
+
 function renderAmbNear(){
   const el=document.getElementById('ambNear');
-  if(!ambInc){el.innerHTML='<span style="color:var(--muted);font-size:13px">اضغط على الخريطة لتحديد موقع البلاغ وعرض أقرب سيارات الإسعاف الجاهزة.</span>';return}
-  const nh=AMB_HOSP.map(h=>({h,d:ambKm(ambInc,{lat:h.lat,lng:h.lng})})).sort((a,b)=>a.d-b.d)[0];
-  const nb=ambRows.filter(r=>r.status==='جاهزة'&&ambBusy.has(r.plate)).length;
-  el.innerHTML=(nb?'<div style="font-size:11px;color:var(--muted);margin-bottom:6px">🚦 استُبعدت '+nb+' سيارة جاهزة لأن لها تحركاً مفتوحاً</div>':'')+'<div style="margin-bottom:6px">🏥 أقرب مستشفى: <b>'+nh.h.name+'</b> ('+nh.d.toFixed(1)+' كم)</div><b>أقرب 5 سيارات جاهزة وغير متحركة:</b><table class="amb-tbl">'+ambNearest().map((x,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(x.r.plate)}</td><td>${escapeHtml(x.r.type)}</td><td>${escapeHtml(x.r.location)}</td><td>${x.d.toFixed(1)} كم</td></tr>`).join('')+'</table>';
+  if(!ambInc){el.innerHTML='<span style="color:var(--muted);font-size:13px">اضغط على الخريطة لتحديد نقطة الحدث (نقطة التجمع) وعرض أقرب 10 سيارات إسعاف جاهزة وأقرب منشأتين صحيتين.</span>';return}
+  ambRallyAuto();
+  const km=function(x){return Number(x).toLocaleString('ar-SA',{minimumFractionDigits:1,maximumFractionDigits:1})+' كم'};
+  const hs=AMB_HOSP.map(function(h){return {h:h,d:ambKm(ambInc,{lat:h.lat,lng:h.lng})}}).sort(function(a,b){return a.d-b.d}).slice(0,2);
+  const nb=ambRows.filter(function(r){return r.status==='جاهزة'&&ambBusy.has(r.plate)}).length;
+  const asg=Object.keys(ambRally.assigned),arr=asg.filter(function(p){return ambRally.assigned[p].arrived}).length;
+  const near=ambNearest(10);
+  let h='<div class="amb-rl"><div><b>📍 نقطة الحدث / التجمع</b><br><small>'+ambInc.lat.toFixed(5)+'، '+ambInc.lng.toFixed(5)+'</small></div><div>'
+    +'<button class="amb-mini" onclick="ambRallyMove()">'+(ambMoveMode?'اضغط على الخريطة…':'نقل النقطة')+'</button> <button class="amb-mini red" onclick="ambRallyEnd()">إنهاء</button></div></div>';
+  h+='<div class="amb-sec">🏥 أقرب منشأتين صحيتين</div>'+hs.map(function(x){return '<div class="amb-hosp"><span>'+escapeHtml(x.h.name)+'</span><b>'+km(x.d)+'</b></div>'}).join('');
+  if(asg.length){
+    h+='<div class="amb-rally"><div class="amb-rl"><b>🚑 السيارات المسندة للنقطة</b><span class="cnt">وصل '+arr.toLocaleString('ar-SA')+' من '+asg.length.toLocaleString('ar-SA')+'</span></div><table class="amb-tbl">'
+      +asg.map(function(p){const a=ambRally.assigned[p],r=ambRows.find(function(x){return x.plate===p}),d=r&&r.lat!=null?ambKm(ambInc,r):null;
+        const st=a.arrived?'<span class="ok">✔ وصلت '+new Date(a.arrT).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})+'</span>':'<span class="way">في الطريق</span>';
+        return '<tr><td>'+escapeHtml(p)+'</td><td>'+escapeHtml(r?r.location:'')+'</td><td>'+(a.arrived?'—':(d==null?'—':km(d)+' متبقية'))+'</td><td>'+st+'</td><td style="white-space:nowrap">'
+          +(a.arrived?'':'<button class="amb-mini grn" data-p="'+escapeHtml(p)+'" onclick="ambRallyArrive(this.dataset.p)">وصلت</button> ')
+          +'<button class="amb-mini" data-p="'+escapeHtml(p)+'" onclick="ambRallyRemove(this.dataset.p)">✖</button></td></tr>'}).join('')
+      +'</table></div>';
+  }
+  h+=(nb?'<div class="amb-note">🚦 استُبعدت '+nb+' سيارة جاهزة لأن لها تحركاً مفتوحاً</div>':'')
+    +'<div class="amb-sec">أقرب '+near.length.toLocaleString('ar-SA')+' سيارات جاهزة وغير متحركة</div>'
+    +(near.length?'<div style="margin-bottom:4px"><button class="amb-mini pri" onclick="ambRallyAssignN(5)">إسناد أقرب 5</button> <button class="amb-mini pri" onclick="ambRallyAssignN(10)">إسناد الكل</button></div>':'')
+    +'<table class="amb-tbl">'+near.map(function(x,i){return '<tr><td>'+(i+1).toLocaleString('ar-SA')+'</td><td>'+escapeHtml(x.r.plate)+'</td><td>'+escapeHtml(x.r.type||'')+'</td><td>'+escapeHtml(x.r.location)+'</td><td>'+km(x.d)+'</td><td><button class="amb-mini" data-p="'+escapeHtml(x.r.plate)+'" onclick="ambRallyAssign(this.dataset.p)">إسناد</button></td></tr>'}).join('')+'</table>'
+    +'<div class="amb-note">المسافة بالخط المستقيم من موقع تمركز السيارة، وتقريبية: المسافة بالطريق أطول (خاصة في المناطق الجبلية). الوصول يُحدَّد بالزر «وصلت» أو تلقائياً إذا صارت السيارة ضمن 150 م من النقطة.</div>';
+  el.innerHTML=h;
 }
+
 function renderAmbTable(){
   const q=document.getElementById('ambQ').value.trim().toLowerCase(),s=document.getElementById('ambSec').value,t=document.getElementById('ambSt').value,cls={'جاهزة':'g','خارج الخدمة':'r'};
   const adm=ambCanEdit()&&ambLive;document.getElementById('ambActTh').style.display=adm?'':'none';{const b=document.getElementById('ambConfirmAll');if(b)b.style.display=adm?'':'none'}
