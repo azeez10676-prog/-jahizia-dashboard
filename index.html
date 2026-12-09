@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="jz-version" content="67">
+<meta name="jz-version" content="69">
 <title>جاهزية المنشآت الصحية</title>
 
 <script>function jzLog(){if(window.JZ_DEBUG)console.log.apply(console,arguments)}</script>
@@ -1259,8 +1259,19 @@ body.on-home{background:linear-gradient(180deg,#0a2a49 0,#041529 100%) fixed!imp
 .amb-rally{background:#fff6e5;border:2px solid #f0c879;border-radius:14px;padding:10px;margin:10px 0}
 .amb-rally .cnt{font-size:20px;font-weight:900;color:#8a5200}
 .amb-tbl .ok{color:#16834b;font-weight:900}.amb-tbl .way{color:#b45309;font-weight:800}
+.amb-search{width:100%;border:2px solid #d6e3ee;border-radius:12px;padding:9px 12px;font-size:14px;font-family:inherit;color:#0d4773;background:#fff;margin-bottom:6px}
+.amb-tbl .bad{color:#b91c1c;font-weight:800}
 .amb-note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:6px}
 .amb-map-panel.amb-fs #ambNear{max-height:64vh!important;width:min(430px,calc(100vw - 24px))!important}
+</style>
+<style id="jz-links-style">
+.dashboard-home .exec-stat{cursor:pointer;transition:transform .12s,box-shadow .12s}
+.dashboard-home .exec-stat:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.25)!important}
+.dashboard-home .pro-incident-row:hover{background:rgba(255,255,255,.06)}
+.jz-alert-actions{flex-wrap:wrap}
+.jz-alert-open{background:#0d4773;color:#fff}
+.jz-n-item{display:block;width:100%;text-align:right;background:#fff;border:1px solid #d6e3ee;border-radius:12px;padding:10px 12px;font-family:inherit;font-size:15px;color:#0d4773;cursor:pointer}
+.jz-n-item small{display:block;color:#5b7893;margin-top:2px}
 </style>
 </head>
 
@@ -1277,7 +1288,7 @@ body.on-home{background:linear-gradient(180deg,#0a2a49 0,#041529 100%) fixed!imp
     <h1>جاهزية المنشآت الصحية</h1>
 
     <p>تسجيل الدخول إلى نظام متابعة جاهزية المنشآت</p>
-    <p style="font-size:10px;opacity:.55;margin-top:-6px">النسخة 67</p>
+    <p style="font-size:10px;opacity:.55;margin-top:-6px">النسخة 69</p>
 
     <div id="loginError" class="login-error"></div>
 
@@ -1378,9 +1389,9 @@ body.on-home{background:linear-gradient(180deg,#0a2a49 0,#041529 100%) fixed!imp
   </div>
 
   <div class="executive-stats reference-stats">
-    <div class="exec-stat total-stat"><div class="exec-icon">▦</div><div><span>إجمالي المنشآت</span><b id="total">0</b></div><small>منشأة صحية ضمن نطاق المتابعة</small></div>
-    <div class="exec-stat ready-stat"><div class="exec-icon">✓</div><div><span>جاهزة</span><b id="normal">0</b></div><small>منشأة تعمل بكفاءة</small></div>
-    <div class="exec-stat incident-stat"><div class="exec-icon">⚠</div><div><span>البلاغات النشطة</span><b id="openTotal">0</b></div><small>بلاغ تحت المتابعة الآن</small></div>
+    <div class="exec-stat total-stat" role="button" tabindex="0" onclick="showSectionPage('facilitiesPage','facilities')"><div class="exec-icon">▦</div><div><span>إجمالي المنشآت</span><b id="total">0</b></div><small>منشأة صحية ضمن نطاق المتابعة</small></div>
+    <div class="exec-stat ready-stat" role="button" tabindex="0" onclick="showSectionPage('facilitiesPage','facilities')"><div class="exec-icon">✓</div><div><span>جاهزة</span><b id="normal">0</b></div><small>منشأة تعمل بكفاءة</small></div>
+    <div class="exec-stat incident-stat" role="button" tabindex="0" onclick="showSectionPage('incidentsPage','incidents')"><div class="exec-icon">⚠</div><div><span>البلاغات النشطة</span><b id="openTotal">0</b></div><small>بلاغ تحت المتابعة الآن</small></div>
   </div>
 
   <!-- مؤشرات المتابعة القديمة محفوظة وظيفيًا في DOM حتى لا تتأثر الحسابات الداخلية -->
@@ -2829,7 +2840,7 @@ function jzAlarmRender(){
     +'<div class="jz-alert-body"><b>'+escapeHtml(x.facility)+'</b><span>'+escapeHtml(x.type)+'</span><small>'+fmtDate(x.time)+'</small></div>'
     +(more>0?'<div class="jz-alert-more">+ '+more+' بلاغ آخر بانتظار الاستلام</div>':'')
     +'<div class="jz-alert-mute" style="'+(jzAudioOn()?'display:none':'')+'">🔇 الصوت متوقف في المتصفح — المس الشاشة لتفعيله</div>'
-    +'<div class="jz-alert-actions"><button type="button" class="jz-alert-ok" onclick="jzAlarmAck()">✅ استلام البلاغ</button>'
+    +'<div class="jz-alert-actions"><button type="button" class="jz-alert-ok" onclick="jzAlarmAck()">✅ استلام البلاغ</button><button type="button" class="jz-alert-open" onclick="jzAlarmOpen()">📂 استلام وفتح البلاغ</button>'
     +(more>0?'<button type="button" class="jz-alert-all" onclick="jzAlarmAck(true)">استلام الكل</button>':'')+'</div>';
   o.classList.add("on");
 }
@@ -3155,7 +3166,7 @@ function renderHomeSummaries(){
   const active=incidents.filter(x=>!x.end_time).sort((a,b)=>severityRank(a)-severityRank(b)||new Date(a.start_time)-new Date(b.start_time));
   const closed=incidents.filter(x=>x.end_time).sort((a,b)=>new Date(b.end_time||b.start_time)-new Date(a.end_time||a.start_time));
   const latest=[...active,...closed].slice(0,5);
-  homeInc.innerHTML=latest.length?latest.map(x=>{const active=!x.end_time;const high=incidentSeverity(x)==='يحتاج متابعة عالية';return `<div class="pro-incident-row"><span class="pro-status ${active?(high?'red':'orange'):'closed'}">${active?(high?'عالية':'متابعة'):'مغلق'}</span><div><b>${escapeHtml(x.facility)} • ${icon(currentType(x))} ${escapeHtml(currentType(x))}</b><span>${active?'نشط الآن':'أُغلق '+fmtDate(x.end_time)}</span></div><time>${fmtDate(x.start_time)}</time></div>`}).join(''):'<div class="pro-empty">🟢 لا توجد بلاغات حالية</div>';
+  homeInc.innerHTML=latest.length?latest.map(x=>{const active=!x.end_time;const high=incidentSeverity(x)==='يحتاج متابعة عالية';return `<div class="pro-incident-row" data-id="${x.id}" onclick="jzOpenIncident('${x.id}')" style="cursor:pointer"><span class="pro-status ${active?(high?'red':'orange'):'closed'}">${active?(high?'عالية':'متابعة'):'مغلق'}</span><div><b>${escapeHtml(x.facility)} • ${icon(currentType(x))} ${escapeHtml(currentType(x))}</b><span>${active?'نشط الآن':'أُغلق '+fmtDate(x.end_time)}</span></div><time>${fmtDate(x.start_time)}</time></div>`}).join(''):'<div class="pro-empty">🟢 لا توجد بلاغات حالية</div>';
 
   const counts={ready:0,watch:0,high:0}; facilities.forEach(f=>{const st=state(f); if(st==='جاهزة')counts.ready++; else if(st==='تحتاج متابعة عالية')counts.high++; else counts.watch++;});
   const total=facilities.length||1;
@@ -3175,7 +3186,7 @@ function renderHomeSummaries(){
   }
   if(homeActiveOnly){
     const activeOnly=active.slice(0,5);
-    homeActiveOnly.innerHTML=activeOnly.length?activeOnly.map(x=>{const high=incidentSeverity(x)==='يحتاج متابعة عالية';return `<div class="pro-incident-row"><span class="pro-status ${high?'red':'orange'}">${high?'عالية':'متابعة'}</span><div><b>${escapeHtml(x.facility)} • ${icon(currentType(x))} ${escapeHtml(currentType(x))}</b><span>${escapeHtml(x.description||'بلاغ نشط تحت المتابعة')}</span></div><time>${fmtDate(x.start_time)}</time></div>`}).join(''):'<div class="pro-empty">🟢 لا توجد بلاغات نشطة</div>';
+    homeActiveOnly.innerHTML=activeOnly.length?activeOnly.map(x=>{const high=incidentSeverity(x)==='يحتاج متابعة عالية';return `<div class="pro-incident-row" data-id="${x.id}" onclick="jzOpenIncident('${x.id}')" style="cursor:pointer"><span class="pro-status ${high?'red':'orange'}">${high?'عالية':'متابعة'}</span><div><b>${escapeHtml(x.facility)} • ${icon(currentType(x))} ${escapeHtml(currentType(x))}</b><span>${escapeHtml(x.description||'بلاغ نشط تحت المتابعة')}</span></div><time>${fmtDate(x.start_time)}</time></div>`}).join(''):'<div class="pro-empty">🟢 لا توجد بلاغات نشطة</div>';
   }
 }
 
@@ -3385,6 +3396,7 @@ function showSectionPage(sectionId, navKey){
   if(page) page.style.display='block';
   const cp=document.getElementById('capacityPage');
   if(cp) cp.style.display='none';
+  if(sectionId==='reportsPage'&&jzIsAdmin()){const cr=document.getElementById('centralReports');if(cr)cr.style.display='block'}
   setActiveNav(navKey);
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -6740,6 +6752,38 @@ function ambRallyEnd(){
   ambRally={assigned:{}};ambInc=null;ambMoveMode=false;ambRallySave();renderAmbMap();
 }
 
+/* ===== البحث عن سيارة (برقم اللوحة أو المركز أو النوع) للإسناد، غير محصور بالأقرب ===== */
+let ambQ='';
+function ambNorm(s){return String(s||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/\s+/g,'').toLowerCase()}
+function ambSearchList(){
+  const q=ambNorm(ambQ);if(!q)return [];
+  return ambRows.filter(function(r){return ambNorm([r.plate,r.location,AMB_CMAP[r.location]||'',r.type||''].join(' ')).indexOf(q)>-1})
+    .map(function(r){return {r:r,d:(ambInc&&r.lat!=null)?ambKm(ambInc,r):null}})
+    .sort(function(a,b){return ((a.d==null)-(b.d==null))||(a.d-b.d)});
+}
+function ambSearchStatus(r){return ambBusy.has(r.plate)?{t:'متحركة',c:'way'}:(r.status==='جاهزة'?{t:'جاهزة',c:'ok'}:{t:String(r.status||'غير محدد'),c:'bad'})}
+function ambSearchHtml(){
+  if(!ambNorm(ambQ))return '<div class="amb-note">اكتب رقم اللوحة أو اسم المركز أو النوع (مثل: 4849 أو مركز 3 أو ACLS) لعرض السيارات وإسنادها.</div>';
+  const L=ambSearchList();if(!L.length)return '<div class="amb-note">لا توجد سيارات مطابقة.</div>';
+  const km=function(x){return Number(x).toLocaleString('ar-SA',{minimumFractionDigits:1,maximumFractionDigits:1})+' كم'};
+  const free=L.filter(function(x){return x.r.status==='جاهزة'&&!ambBusy.has(x.r.plate)&&!ambRally.assigned[x.r.plate]}).length;
+  return '<div class="amb-note">'+L.length.toLocaleString('ar-SA')+' نتيجة</div>'+(free?'<div style="margin:4px 0"><button class="amb-mini pri" onclick="ambRallyAssignResults()">إسناد الجاهزة من النتائج ('+free.toLocaleString('ar-SA')+')</button></div>':'')
+    +'<div style="max-height:230px;overflow:auto"><table class="amb-tbl">'+L.slice(0,30).map(function(x){const s=ambSearchStatus(x.r),as=ambRally.assigned[x.r.plate];
+      return '<tr><td>'+escapeHtml(x.r.plate)+'</td><td>'+escapeHtml(x.r.type||'')+'</td><td>'+escapeHtml(x.r.location||'')+'</td><td><span class="'+s.c+'">'+escapeHtml(s.t)+'</span></td><td>'+(x.d==null?'—':km(x.d))+'</td><td>'
+        +(as?'<span class="ok">✔ مسندة</span>':'<button class="amb-mini" data-p="'+escapeHtml(x.r.plate)+'" onclick="ambRallyAssignSearch(this.dataset.p)">إسناد</button>')+'</td></tr>'}).join('')+'</table></div>';
+}
+function ambSearchRender(){const e=document.getElementById('ambSearchRes');if(e)e.innerHTML=ambSearchHtml()}
+function ambRallyAssignSearch(p){
+  const r=ambRows.find(function(x){return x.plate===p});if(!r)return;
+  if(r.status!=='جاهزة'&&!confirm('حالة هذه السيارة «'+(r.status||'غير محدد')+'». تبي تسندها للنقطة؟'))return;
+  if(ambBusy.has(p)&&!confirm('لهذه السيارة تحرك مفتوح حالياً. تبي تسندها للنقطة؟'))return;
+  ambRallyAssign(p);
+}
+function ambRallyAssignResults(){
+  ambSearchList().forEach(function(x){const r=x.r;if(r.status==='جاهزة'&&!ambBusy.has(r.plate)&&!ambRally.assigned[r.plate])ambRally.assigned[r.plate]={t:new Date().toISOString(),arrived:false,arrT:null,p0:(r.lat!=null?[r.lat,r.lng]:null)}});
+  ambRallySave();renderAmbMap();
+}
+
 let ambBusy=new Set(),ambBusyT=null;
 async function ambLoadBusy(){
   if(!jzIsAdmin())return;
@@ -6779,6 +6823,7 @@ function renderAmbMap(){
 
 function renderAmbNear(){
   const el=document.getElementById('ambNear');
+  const act=document.activeElement,keepQ=!!(act&&act.id==='ambQ'),qPos=keepQ?act.selectionStart:0;
   if(!ambInc){el.innerHTML='<span style="color:var(--muted);font-size:13px">اضغط على الخريطة لتحديد نقطة الحدث (نقطة التجمع) وعرض أقرب 10 سيارات إسعاف جاهزة وأقرب منشأتين صحيتين.</span>';return}
   ambRallyAuto();
   const km=function(x){return Number(x).toLocaleString('ar-SA',{minimumFractionDigits:1,maximumFractionDigits:1})+' كم'};
@@ -6798,12 +6843,14 @@ function renderAmbNear(){
           +'<button class="amb-mini" data-p="'+escapeHtml(p)+'" onclick="ambRallyRemove(this.dataset.p)">✖</button></td></tr>'}).join('')
       +'</table></div>';
   }
+  h+='<div class="amb-sec">🔍 البحث عن سيارة للإسناد</div><input id="ambQ" class="amb-search" type="search" autocomplete="off" placeholder="ابحث برقم اللوحة أو المركز أو النوع…" value="'+escapeHtml(ambQ)+'" oninput="ambQ=this.value;ambSearchRender()"><div id="ambSearchRes">'+ambSearchHtml()+'</div>';
   h+=(nb?'<div class="amb-note">🚦 استُبعدت '+nb+' سيارة جاهزة لأن لها تحركاً مفتوحاً</div>':'')
     +'<div class="amb-sec">أقرب '+near.length.toLocaleString('ar-SA')+' سيارات جاهزة وغير متحركة</div>'
     +(near.length?'<div style="margin-bottom:4px"><button class="amb-mini pri" onclick="ambRallyAssignN(5)">إسناد أقرب 5</button> <button class="amb-mini pri" onclick="ambRallyAssignN(10)">إسناد الكل</button></div>':'')
     +'<table class="amb-tbl">'+near.map(function(x,i){return '<tr><td>'+(i+1).toLocaleString('ar-SA')+'</td><td>'+escapeHtml(x.r.plate)+'</td><td>'+escapeHtml(x.r.type||'')+'</td><td>'+escapeHtml(x.r.location)+'</td><td>'+km(x.d)+'</td><td><button class="amb-mini" data-p="'+escapeHtml(x.r.plate)+'" onclick="ambRallyAssign(this.dataset.p)">إسناد</button></td></tr>'}).join('')+'</table>'
     +'<div class="amb-note">المسافة بالخط المستقيم من موقع تمركز السيارة، وتقريبية: المسافة بالطريق أطول (خاصة في المناطق الجبلية). الوصول يُحدَّد بالزر «وصلت» أو تلقائياً إذا صارت السيارة ضمن 150 م من النقطة.</div>';
   el.innerHTML=h;
+  if(keepQ){const q=document.getElementById('ambQ');if(q){q.focus();try{q.setSelectionRange(qPos,qPos)}catch(e){}}}
 }
 
 function renderAmbTable(){
@@ -7531,6 +7578,28 @@ function wfRender(){
   setTimeout(window.jzCheckUpdate,15000);
 })();
 
+</script>
+<script>
+
+/* ===== وصول مباشر للبلاغ ===== */
+function jzOpenIncident(id){
+  if(!data||!data.incidents||!data.incidents.some(function(i){return String(i.id)===String(id)})){toast('تعذر العثور على البلاغ، حدّث الصفحة وحاول مرة أخرى');showSectionPage('incidentsPage','incidents');return}
+  showSectionPage('incidentsPage','incidents');
+  setTimeout(function(){try{showDetails(id)}catch(e){jzLog('open incident',e)}},60);
+}
+function jzAlarmOpen(){const x=jzAlarmQueue[0];jzAlarmAck();if(x)jzOpenIncident(x.id)}
+function jzNotifOpen(id){jzReqLater();jzOpenIncident(id)}
+function showNotifications(){
+  if(!profile||profile.role!=="admin")return;
+  unlockAudio();
+  if(jzAlarmQueue.length)return;
+  if(!notifications.length){playNotificationSound();toast("🔔 لا توجد إشعارات جديدة — تم تشغيل نغمة اختبار الصوت");return}
+  const o=jzOverlayEl(),card=o.firstChild;card.className="jz-alert-card blue";
+  card.innerHTML='<div class="jz-alert-ico">🔔</div><h3>إشعارات البلاغات الجديدة</h3><div class="jz-alert-body" style="gap:8px">'
+    +notifications.slice(0,8).map(function(n){return '<button type="button" class="jz-n-item" data-id="'+escapeHtml(n.id)+'" onclick="jzNotifOpen(this.dataset.id)"><b>'+escapeHtml(n.facility)+'</b> — '+escapeHtml(n.type)+'<small>'+fmtDate(n.time)+'</small></button>'}).join('')
+    +'</div><div class="jz-alert-actions"><button type="button" class="jz-alert-all" onclick="jzReqLater()">إغلاق</button></div>';
+  o.classList.add("on");unreadNotifications=0;updateNotificationBadge();
+}
 </script>
 </body>
 </html>
