@@ -1411,7 +1411,6 @@ body.on-home{background:linear-gradient(180deg,#0a2a49 0,#041529 100%) fixed!imp
     <input type="date" id="mvDate" class="mv-in" style="width:auto;min-height:38px;padding:6px 10px" onchange="mvDateChange()">
     <button class="neutral" onclick="mvShift(1)">اليوم التالي</button>
     <button class="neutral" onclick="mvToday()">اليوم</button>
-    <button class="neutral" onclick="mviOpen()">📥 استيراد من Excel</button>
   </div>
   <div class="mv-kpis" id="mvKpis"></div>
   <div class="mv-grid">
@@ -6974,141 +6973,6 @@ function mvDiff(m,a,b){return (m[a]&&m[b])?(new Date(m[b])-new Date(m[a])):null}
 function mvDurs(m){return{resp:mvDiff(m,'t_sent','t_arrive_req'),recv:mvDiff(m,'t_sent','t_received'),prep:mvDiff(m,'t_arrive_req','t_depart_req'),trans:mvDiff(m,'t_depart_req','t_arrive_rec'),stay:mvDiff(m,'t_arrive_rec','t_depart_rec'),ret:mvDiff(m,'t_depart_rec','t_return'),total:mvDiff(m,'t_sent','t_return')}}
 
 /* ---------- فتح الصفحة والتحميل ---------- */
-/* ===== استيراد التحركات من Excel (v72) — الجزء الحسابي ===== */
-var MVI_HOSP=[['العيدابي','مستشفى العيدابي العام'],['صامط','مستشفى صامطة العام'],['العارض','مستشفى العارضة العام'],['بيش','مستشفى بيش العام'],['الموسم','مستشفى الموسم العام'],['الامير محمد','مستشفى الأمير محمد بن ناصر'],['الأمير محمد','مستشفى الأمير محمد بن ناصر'],['بني مالك','مستشفى بني مالك العام'],['الدرب','مستشفى الدرب العام'],['المسارح','مستشفى أحد المسارحة العام'],['الحرث','مستشفى الحرث العام'],['صبيا','مستشفى صبيا العام'],['الطوال','مستشفى الطوال العام'],['ضمد','مستشفى ضمد العام'],['الريث','مستشفى الريث العام'],['فيفا','مستشفى فيفا العام'],['التخصصي','مستشفى جازان التخصصي'],['الملك فهد','مستشفى الملك فهد المركزي'],['فرسان','مستشفى فرسان العام'],['جازان العام','مستشفى جازان العام'],['جيزان','مستشفى جازان العام']];
-function mviTxt(s){return String(s==null?'':s).replace(/\s+/g,' ').trim()}
-function mviReq(x){
-  if(typeof x!=='string')return null;
-  var s=mviTxt(x.split(',')[0]);if(!s)return null;
-  if(s.indexOf('طب منزلي')===0)return 'طب منزلي';
-  if(s.indexOf('صحي')>-1&&s.indexOf('مستشفى')<0)return 'مراكز صحية (متفرقة)';
-  if(/ابو عريش|ابوعريش|أبوعريش/.test(s))return 'مستشفى أبوعريش العام';
-  for(var i=0;i<MVI_HOSP.length;i++){if(s.indexOf(MVI_HOSP[i][0])>-1)return MVI_HOSP[i][1]}
-  if(s.indexOf('الايواء')>-1)return 'الإيواء';
-  if(s.indexOf('الميناء')>-1)return 'الميناء';
-  return 'أخرى'}
-function mviCenter(x){
-  if(typeof x==='number')return x===10?'مركز النقل الطبي 10':null;
-  if(typeof x!=='string')return null;var s=mviTxt(x),m=/شفا\s*(\d+)/.exec(s);
-  if(m)return 'النقل الطبي شفا '+m[1];
-  m=/(\d+)\s*$/.exec(s);return m?'مركز النقل الطبي '+m[1]:(s||null)}
-function mviCase(x){
-  if(typeof x!=='string')return '';
-  var parts=x.split(',');
-  for(var i=0;i<parts.length;i++){
-    var t=mviTxt(parts[i]).toLowerCase();
-    if(t==='rcc')return 'RCC';
-    if(t==='مرضية'||t==='مرضيه')return 'مرضية';
-    if(t.indexOf('غسيل كل')===0)return 'غسيل كلى';
-    if(t.replace(/ /g,'')==='طبمنزلي')return 'منزلية';
-    if(t==='ct')return 'CT';
-    if(t.indexOf('اشع')>-1&&(t.indexOf('تذاخ')>-1||t.indexOf('تداخ')>-1))return 'أشعة تداخلية';
-  }
-  return ''}
-function mviSec(v){
-  if(v==null||v==='')return null;
-  if(typeof v==='number'){if(v>=0&&v<1)return Math.floor(Math.round(v*86400)/60)*60;return null}
-  if(typeof v==='string'){var m=/^\s*(\d{1,2})\s*:{1,2}\s*(\d{1,2})\s*$/.exec(v);
-    if(m&&+m[1]<24&&+m[2]<60)return +m[1]*3600+ +m[2]*60}
-  return null}
-function mviPlateNum(v){
-  if(typeof v==='number')return String(Math.trunc(v));
-  if(typeof v==='string'){var m=v.match(/\d{4}/g);return m?m[m.length-1]:null}
-  return null}
-function mviIso(y,mo,d,secs){
-  var t=new Date(Date.UTC(y,mo-1,d,0,0,0)+secs*1000),p=function(n){return String(n).padStart(2,'0')};
-  return t.getUTCFullYear()+'-'+p(t.getUTCMonth()+1)+'-'+p(t.getUTCDate())+'T'+p(t.getUTCHours())+':'+p(t.getUTCMinutes())+':00+03:00'}
-function mviCols(hdr){
-  var H=hdr.map(function(h){return String(h==null?'':h).replace(/\s+/g,'')}),c={date:0},f=function(re){for(var i=0;i<H.length;i++){if(re.test(H[i]))return i}return -1};
-  c.center=f(/^المركز$/);c.plate=f(/^رقماللوحة$/);c.req=f(/^المنش.{0,2}الطالبة$/);c.rcv=f(/^المنش.{0,2}المستقبلة$/);c.cs=f(/^نوعالحالة$/);
-  c.dispatch=f(/^توقيتتوجيهالبلاغ/);c.depart=f(/^توقيتالتحرك/);c.arrReq=f(/^توقيتوصول.*الطالبة/);c.depReq=f(/^توقيتتحرك/);c.arrRcv=f(/^توقيتوصول.*المستقبلة/);c.ret=f(/^توقيتالرجوع/);
-  return c}
-/* aoa = مصفوفة صفوف الورقة (header:1, raw)، plateMap = {رقم اللوحة: اللوحة الكاملة في السجل} */
-function mviBuild(aoa,plateMap,maxMs){
-  if(maxMs==null)maxMs=Date.now()+864e5;
-  var hi=-1;for(var i=0;i<Math.min(aoa.length,30);i++){var j=(aoa[i]||[]).map(function(h){return String(h==null?'':h).replace(/\s+/g,'')});if(j.indexOf('المركز')>-1&&j.indexOf('رقماللوحة')>-1){hi=i;break}}
-  if(hi<0)return{error:'لم أجد صف العناوين (المركز / رقم اللوحة) في هذه الورقة'};
-  var c=mviCols(aoa[hi]),need=['center','plate','req','rcv','dispatch','depart','arrReq','arrRcv','ret'],miss=need.filter(function(k){return c[k]<0});
-  if(miss.length)return{error:'أعمدة ناقصة: '+miss.join('، ')};
-  var out=[],stat={rows:0,main:0,legacy:0,noDate:0,future:0,reasons:{},min:null,max:null};
-  for(var r=hi+1;r<aoa.length;r++){
-    var row=aoa[r]||[],dv=row[c.date];
-    if(row.every(function(x){return x==null||x===''}))continue;
-    if(typeof dv!=='number'||dv<40000){stat.noDate++;continue}
-    var dd=new Date(Math.round((Math.floor(dv)-25569)*864e5));if(dd.getTime()>maxMs){stat.future++;continue}
-    var Y=dd.getUTCFullYear(),Mo=dd.getUTCMonth()+1,D=dd.getUTCDate();
-    var req=mviReq(row[c.req]),rcv=mviReq(row[c.rcv]),pn=mviPlateNum(row[c.plate]),reason=null;
-    if(!pn)reason='no_plate';else if(!plateMap[pn])reason='plate_not_in_register';
-    else if(!req||!rcv||req===rcv)reason='same_or_missing_facility';
-    var sent=mviSec(row[c.dispatch]);if(sent==null)sent=mviSec(row[c.depart]);
-    var recv=(mviSec(row[c.dispatch])!=null&&mviSec(row[c.depart])!=null)?mviSec(row[c.depart]):null;
-    var seq=[['sent',sent],['recv',recv],['areq',mviSec(row[c.arrReq])],['dreq',mviSec(row[c.depReq])],['arec',mviSec(row[c.arrRcv])],['drec',mviSec(row[c.ret])]];
-    var prev=null,base=0,st={},bad=false,firstV=null;
-    for(var k=0;k<seq.length;k++){var v=seq[k][1];if(v==null)continue;if(firstV==null)firstV=v;
-      if(prev!=null&&v+base<prev)base+=86400;var tot=v+base;
-      if(prev!=null&&tot-prev>43200){bad=true;break}
-      st[seq[k][0]]=tot;prev=tot}
-    if(bad&&!reason)reason='bad_order';
-    if(!reason&&st.sent==null)reason='no_sent';
-    if(bad){st=firstV!=null?{sent:firstV}:{}}
-    if(st.sent==null){var vals=Object.keys(st).map(function(q){return st[q]});st.sent=vals.length?Math.min.apply(null,vals):0}
-    var last=Math.max.apply(null,Object.keys(st).map(function(q){return st[q]}));st.ret=st.drec!=null?st.drec:last;
-    var ts=['sent','recv','areq','dreq','arec','drec','ret'].map(function(q){return st[q]!=null?mviIso(Y,Mo,D,st[q]):null});
-    var cs=mviCase(row[c.cs]);
-    var pl=pn?(plateMap[pn]||pn):null;
-    out.push({plate:pl,from:req,to:rcv,t_sent:ts[0],t_received:ts[1],t_arrive_req:ts[2],t_depart_req:ts[3],t_arrive_rec:ts[4],t_depart_rec:ts[5],t_return:ts[6],note:cs?('#ن:'+cs+'#'):'',center:mviCenter(row[c.center]),ok:!reason,reason:reason});
-    stat.rows++;if(reason){stat.legacy++;stat.reasons[reason]=(stat.reasons[reason]||0)+1}else stat.main++;
-    if(stat.min==null||ts[0]<stat.min)stat.min=ts[0];if(stat.max==null||ts[0]>stat.max)stat.max=ts[0];
-  }
-  return{rows:out,stat:stat}}
-
-
-/* ===== استيراد التحركات من Excel (v72) — الواجهة ===== */
-var MVI_WHY={no_plate:'بدون رقم لوحة',plate_not_in_register:'لوحة غير مسجلة في سجل السيارات',bad_order:'ترتيب أوقات غير منطقي',no_sent:'بدون وقت إرسال',same_or_missing_facility:'منشأة ناقصة أو الطالبة = المستقبلة'};
-function mviPlateMap(){var m={};try{(ambRows||[]).forEach(function(a){var n=String(a.plate||'').match(/\d+/g);if(n)m[n[n.length-1]]=a.plate})}catch(e){}return m}
-function mviErr(e){var m=(e&&(e.message||e.code))||'';
-  if(m.indexOf('admin_only')>-1)return 'هذه العملية للإدارة المركزية فقط';
-  if(m.indexOf('jz_mv_import')>-1||m.indexOf('Could not find')>-1||m.indexOf('does not exist')>-1)return 'شغّل ملف SQL v72 (jz_mv_import) في Supabase أولاً';
-  return m||'خطأ غير معروف'}
-async function mviOpen(){
-  if(!jzIsAdmin()){toast('🔒 هذا القسم متاح للإدارة المركزية فقط');return}
-  try{if(typeof ambRows==='undefined'||!ambRows.length)await loadAmbulances()}catch(e){}
-  var M=mvModal('📥 استيراد التحركات من Excel'),st={rows:null};
-  M.md.appendChild(mvEl('div','mv-hint','اختر ملف Excel بنفس تنسيق «التحركات الإسعافية» (ورقة 2026). التحركات المسجّلة سابقاً لا تتكرر، فيمكن رفع الملف نفسه أكثر من مرة.'));
-  var fi=document.createElement('input');fi.type='file';fi.accept='.xlsx,.xlsm,.xls';fi.className='mv-in';fi.style.marginTop='10px';M.md.appendChild(fi);
-  var pv=mvEl('div','mv-sum','');pv.style.margin='12px 0';M.md.appendChild(pv);
-  var go=mvEl('button','mv-btn','استيراد');go.type='button';go.disabled=true;go.style.opacity='.5';M.md.appendChild(go);
-  var er=mvEl('div','mv-err','');M.md.appendChild(er);
-  fi.onchange=async function(){
-    er.textContent='';pv.textContent='جاري قراءة الملف…';go.disabled=true;go.style.opacity='.5';st.rows=null;
-    var f=fi.files&&fi.files[0];if(!f){pv.textContent='';return}
-    try{
-      var X=await jzLoadXlsx(),wb=X.read(await f.arrayBuffer(),{type:'array'}),res=null,pm=mviPlateMap(),names=wb.SheetNames.slice();
-      names.sort(function(a,b){return (a==='2026'?0:1)-(b==='2026'?0:1)});
-      for(var i=0;i<names.length&&!(res&&res.rows);i++){res=mviBuild(X.utils.sheet_to_json(wb.Sheets[names[i]],{header:1,raw:true,defval:null}),pm)}
-      if(!res||!res.rows){pv.textContent='';er.textContent=(res&&res.error)||'تعذّر قراءة الملف';return}
-      st.rows=res.rows;var s=res.stat,h='<b>'+mvN(s.rows)+'</b> تحرك في الملف · الفترة: '+escapeHtml(String(s.min||'').slice(0,10))+' → '+escapeHtml(String(s.max||'').slice(0,10))+'<br>';
-      h+='✅ تدخل جدول التحركات: <b>'+mvN(s.main)+'</b><br>📦 تدخل السجل التاريخي (للمؤشرات فقط): <b>'+mvN(s.legacy)+'</b>';
-      var ks=Object.keys(s.reasons);if(ks.length)h+='<br><small style="color:var(--muted)">'+ks.map(function(k){return escapeHtml(MVI_WHY[k]||k)+': '+mvN(s.reasons[k])}).join(' · ')+'</small>';
-      if(s.future)h+='<br><span style="color:var(--orange)">⚠️ '+mvN(s.future)+' تحرك تاريخه في المستقبل — لن يُستورد، صحّح تاريخه في الملف.</span>';
-      pv.innerHTML=h;
-      if(s.rows){go.disabled=false;go.style.opacity='1'}
-    }catch(e){pv.textContent='';er.textContent='تعذّرت قراءة الملف: '+((e&&e.message)||'')}
-  };
-  go.onclick=async function(){
-    if(!st.rows||go.disabled)return;go.disabled=true;go.style.opacity='.5';er.textContent='';
-    var tot={main:0,legacy:0,duplicates:0,invalid:0},B=250,rows=st.rows;
-    try{
-      for(var i=0;i<rows.length;i+=B){
-        pv.textContent='جاري الاستيراد… '+mvN(Math.min(i+B,rows.length))+' / '+mvN(rows.length);
-        var r=await supabaseClient.rpc('jz_mv_import',{p_rows:rows.slice(i,i+B)});
-        if(r.error)throw r.error;var d=r.data||{};['main','legacy','duplicates','invalid'].forEach(function(k){tot[k]+=Number(d[k]||0)})}
-      pv.innerHTML='✅ تم الاستيراد<br>أُضيف إلى التحركات: <b>'+mvN(tot.main)+'</b> · إلى السجل التاريخي: <b>'+mvN(tot.legacy)+'</b><br>مكرر (تم تجاهله): <b>'+mvN(tot.duplicates)+'</b>'+(tot.invalid?' · غير صالح: <b>'+mvN(tot.invalid)+'</b>':'');
-      toast('✅ تم استيراد '+mvN(tot.main+tot.legacy)+' تحرك');try{await mvLoad()}catch(e){}
-    }catch(e){er.textContent='تعذّر الاستيراد: '+mviErr(e)+(tot.main+tot.legacy?' (أُضيف '+mvN(tot.main+tot.legacy)+' قبل التوقف؛ إعادة الرفع آمنة ولا تكرر)':'');go.disabled=false;go.style.opacity='1'}
-  };
-}
-
 async function mvOpen(){
   if(!jzIsAdmin()){toast('🔒 هذا القسم متاح للإدارة المركزية فقط');return}
   showSectionPage('movementsPage','movements');
@@ -7389,8 +7253,7 @@ function kpiBuild(){
   $k('kSel').innerHTML=h;
 }
 function kpiBtns(){var b=$k('kPer');b.innerHTML='';KPI_PER.forEach(function(p){var e=document.createElement('button');e.textContent=p[1];if(kpiS.p===p[0])e.className='on';e.onclick=async function(){kpiS.p=p[0];kpiSave();kpiWriteUrl();kpiBtns();kpiRender()};b.appendChild(e)})}
-async function kpiLegacyMv(rr){try{var lq=await supabaseClient.from('ambulance_movements_legacy').select('*').gte('t_sent',rr[0].toISOString()).lt('t_sent',rr[1].toISOString()).eq('cancelled',false);return(!lq.error&&lq.data)?lq.data:[]}catch(e){return[]}}
-async function kpiLoadMv(){try{var rr=kpiRange(),mq=await supabaseClient.from('ambulance_movements').select('*').gte('t_sent',rr[0].toISOString()).lt('t_sent',rr[1].toISOString()).eq('cancelled',false);if(!mq.error)kpiMv=(mq.data||[]).concat(await kpiLegacyMv(rr))}catch(e){}}
+async function kpiLoadMv(){try{var rr=kpiRange(),mq=await supabaseClient.from('ambulance_movements').select('*').gte('t_sent',rr[0].toISOString()).lt('t_sent',rr[1].toISOString()).eq('cancelled',false);if(!mq.error)kpiMv=mq.data||[]}catch(e){}}
 function kpiSave(){try{localStorage.setItem('jz_kpi_sel',JSON.stringify(kpiS))}catch(e){}}
 async function kpiOpen(){
   if(!jzIsAdmin()){toast('🔒 هذا القسم متاح للإدارة المركزية فقط');return}
@@ -7478,7 +7341,7 @@ async function kpiRender(){
   if(c&&c.t==='domain'){kpiDomainDashboard(c);return;}
   if(c.s==='inc')rows=((typeof data!=='undefined'&&data.incidents)||[]).filter(function(x){var t=new Date(x.start_time);return t>=r[0]&&t<r[1]});
   if(c.s==='mv'){var q=await supabaseClient.from('ambulance_movements').select('*').gte('t_sent',r[0].toISOString()).lt('t_sent',r[1].toISOString()).eq('cancelled',false);
-    if(q.error){B.innerHTML='<div class="kmsg">تعذر تحميل التحركات: '+escapeHtml(mvErr(q.error))+'</div>';return}rows=(q.data||[]).concat(await kpiLegacyMv(r))}
+    if(q.error){B.innerHTML='<div class="kmsg">تعذر تحميل التحركات: '+escapeHtml(mvErr(q.error))+'</div>';return}rows=q.data||[]}
   if(c.s==='local'){var fs=visibleFacilities();rows=fs.map(function(f){return{facility:f,status:state(f)}})}
   if(c.s==='capacity'){var cr=typeof capacityRows!=='undefined'?capacityRows:[];var types={'beds_total':'إجمالي الأسرة','beds_available':'إجمالي الأسرة','icu_available':'أسرة العناية المركزة','er_available':'أسرة الطوارئ'},typ=types[c.k];rows=cr.filter(function(x){return x.resource_type===typ})}
   if(c.s==='weather')rows=(weatherRows||[]).slice();
