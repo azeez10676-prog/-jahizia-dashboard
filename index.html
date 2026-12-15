@@ -6924,7 +6924,9 @@ function jzRefresh(){
 </div>
 <script id="movements-v42-js">
 var mvDay=new Date();mvDay.setHours(0,0,0,0);
-var MV_CASE_TYPES=['RCC','مرضية','غسيل كلى','منزلية','CT','أشعة تداخلية'];
+var MV_CASE_TYPES=['RCC','مرضية','غسيل كلى','منزلية','CT','أشعة تداخلية','الإخلاء الجوي'];
+var MV_FROM_EXTRA=['نقل منزلي','مركز صحي'];
+var MV_TO_EXTRA=['نقل منزلي','المطار','تحويل خارجي','الميناء'];
 var mvRows=[],mvLive=false,mvDayIds=new Set(),mvRt=null,mvRtTimer=null,mvSel={from:'',to:'',plate:''},mvInit=false,mvTickT=null,mvBusy=false;
 var MV_F=[
  {k:'t_sent',l:'إرسال البلاغ'},{k:'t_received',l:'استلام البلاغ'},{k:'t_arrive_req',l:'الوصول للطالبة'},
@@ -7010,14 +7012,14 @@ function mvRealtimeStart(){if(mvRt||!mvLive)return;
 function mvRealtimeStop(){if(mvRt){try{supabaseClient.removeChannel(mvRt)}catch(e){}mvRt=null}clearTimeout(mvRtTimer);if(mvTickT){clearInterval(mvTickT);mvTickT=null}mvInit=false}
 
 /* ---------- قائمة منسدلة مع بحث سريع ---------- */
-function mvCombo(el,ph,initial,onPick){
+function mvCombo(el,ph,initial,onPick,extras){
   el.classList.add('mv-cb');el.innerHTML='';
   var inp=document.createElement('input');inp.className='mv-in';inp.placeholder=ph;inp.autocomplete='off';inp.value=initial||'';
   var dd=document.createElement('div');dd.className='mv-dd';dd.style.display='none';
   el.appendChild(inp);el.appendChild(dd);
   function fill(){
     var q=mvNorm(inp.value);dd.innerHTML='';
-    var items=AMB_HOSP.map(function(h){return h.name}).filter(function(n){return !q||mvNorm(n).indexOf(q)>-1});
+    var items=AMB_HOSP.map(function(h){return h.name}).concat(extras||[]).filter(function(n){return !q||mvNorm(n).indexOf(q)>-1});
     if(!items.length){var e=document.createElement('div');e.className='mv-empty';e.textContent='لا توجد منشأة بهذا الاسم';dd.appendChild(e)}
     items.forEach(function(n){var b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=function(){inp.value=n;dd.style.display='none';onPick(n)};dd.appendChild(b)});
   }
@@ -7030,8 +7032,8 @@ function mvCombo(el,ph,initial,onPick){
 var mvDocBound=false;
 function mvVehShow(v){var b=$mv('mvVehList');if(b)b.style.display=v?'block':'none'}
 function mvBuildForm(){
-  mvCombo($mv('mvFromBox'),'ابحث باسم المنشأة الطالبة…','',function(v){mvSel.from=v;mvVehRender()});
-  mvCombo($mv('mvToBox'),'ابحث باسم المنشأة المستقبلة…','',function(v){mvSel.to=v});
+  mvCombo($mv('mvFromBox'),'ابحث باسم المنشأة الطالبة…','',function(v){mvSel.from=v;mvVehRender()},MV_FROM_EXTRA);
+  mvCombo($mv('mvToBox'),'ابحث باسم المنشأة المستقبلة…','',function(v){mvSel.to=v},MV_TO_EXTRA);
   if(MV_CASE_TYPES.length){var ce=$mv('mvCT');ce.innerHTML='<option value="">غير محدد</option>'+MV_CASE_TYPES.map(function(x){return '<option>'+escapeHtml(x)+'</option>'}).join('');$mv('mvCTBox').style.display='block'}
   mvNow('mvSent');mvTimeAttach($mv('mvSent'));mvTimeAttach($mv('mvRecv'));
   var vq=$mv('mvVehQ');
@@ -7053,7 +7055,7 @@ function mvVehRender(){
   var c=all.filter(function(r){return !q||mvNorm(r.plate).indexOf(q)>-1||mvNorm(r.location).indexOf(q)>-1}).map(function(r){
     return{r:r,d:(from&&r.lat!=null&&r.lng!=null)?ambKm({lat:from.lat,lng:from.lng},{lat:r.lat,lng:r.lng}):null}});
   c.sort(function(a,b){if(a.d==null&&b.d==null)return String(a.r.plate).localeCompare(String(b.r.plate),'ar');if(a.d==null)return 1;if(b.d==null)return -1;return a.d-b.d});
-  $mv('mvVehHead').textContent=(from?'الأقرب إلى '+from.name:'اختر المنشأة الطالبة لعرض الأقرب أولاً')+' — '+mvN(c.length)+' سيارة جاهزة غير متحركة';
+  $mv('mvVehHead').textContent=(from?'الأقرب إلى '+from.name:(mvSel.from?'«'+mvSel.from+'» بدون موقع على الخريطة، السيارات غير مرتبة بالأقرب':'اختر المنشأة الطالبة لعرض الأقرب أولاً'))+' — '+mvN(c.length)+' سيارة جاهزة غير متحركة';
   if(!c.length){var e=document.createElement('div');e.className='mv-empty';e.textContent=all.length?'لا توجد سيارة بهذا البحث':'لا توجد سيارات جاهزة متاحة (أو لم يُربط جدول السيارات)';box.appendChild(e);return}
   c.forEach(function(x){
     var b=document.createElement('button');b.type='button';b.className='mv-veh'+(mvSel.plate===x.r.plate?' sel':'');
@@ -7205,8 +7207,8 @@ function mvEditTime(id,field){
 function mvEditMeta(id){
   var m=mvRows.filter(function(x){return x.id===id})[0];if(!m)return;
   var M=mvModal('✏️ تعديل التحرك — '+m.plate);var st={from:m.from_facility,to:m.to_facility};var sp=mvSplit(m.note);
-  M.md.appendChild(mvEl('label','mv-lab','المنشأة الطالبة'));var a=mvEl('div');M.md.appendChild(a);mvCombo(a,'ابحث…',m.from_facility,function(v){st.from=v});
-  M.md.appendChild(mvEl('label','mv-lab','المنشأة المستقبلة'));var b=mvEl('div');M.md.appendChild(b);mvCombo(b,'ابحث…',m.to_facility,function(v){st.to=v});
+  M.md.appendChild(mvEl('label','mv-lab','المنشأة الطالبة'));var a=mvEl('div');M.md.appendChild(a);mvCombo(a,'ابحث…',m.from_facility,function(v){st.from=v},MV_FROM_EXTRA);
+  M.md.appendChild(mvEl('label','mv-lab','المنشأة المستقبلة'));var b=mvEl('div');M.md.appendChild(b);mvCombo(b,'ابحث…',m.to_facility,function(v){st.to=v},MV_TO_EXTRA);
   M.md.appendChild(mvEl('label','mv-lab','اسم المريض (اختياري)'));var p=document.createElement('input');p.className='mv-in';p.value=sp.pt;M.md.appendChild(p);
   var ctSel=null;if(MV_CASE_TYPES.length){M.md.appendChild(mvEl('label','mv-lab','نوع الحالة'));ctSel=document.createElement('select');ctSel.className='mv-in';ctSel.innerHTML='<option value="">غير محدد</option>'+MV_CASE_TYPES.map(function(x){return '<option>'+escapeHtml(x)+'</option>'}).join('');ctSel.value=sp.ct;M.md.appendChild(ctSel)}
   M.md.appendChild(mvEl('label','mv-lab','ملاحظة'));var n=document.createElement('input');n.className='mv-in';n.value=sp.note;M.md.appendChild(n);
